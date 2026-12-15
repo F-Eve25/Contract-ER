@@ -2,11 +2,12 @@ import io
 import json
 import os
 import re
+import sqlite3
 import uuid
 from pathlib import Path
 
 from flask import (Flask, abort, flash, g, redirect, render_template, request,
-                   send_file, url_for)
+                   send_file, session, url_for)
 
 import db
 from filler import derived_names, fill_docx, fill_pdf
@@ -37,18 +38,67 @@ def close_db(_):
         conn.close()
 
 
+@app.context_processor
+def nav():
+    # Once something has been generated, the "Generate" tab returns to that exact page.
+    return {"back": request.full_path.rstrip("?"),
+            "generate_url": session.get("last_gen") or url_for("generate_page"),
+            "has_generated": bool(session.get("last_gen"))}
+
+
 def safe_name(s):
     return re.sub(r"[^A-Za-z0-9._-]+", "_", s).strip("_") or "contract"
 
 
-@app.route("/")
-def index():
+def safe_back(default):
+    back = request.form.get("back", "")
+    return back if back.startswith("/") and not back.startswith("//") else default
+
+
+def list_templates(conn):
+    return [dict(r, tags=json.loads(r["tags"]))
+            for r in conn.execute("SELECT * FROM templates ORDER BY name COLLATE NOCASE")]
+
+
+# ---------- pages ----------
+def generate_context():
+    """State for the Generate section (shared by Home and the Generate tab)."""
     conn = get_db()
-    datasets = [dict(r, columns=json.loads(r["columns"]),
-                     n=conn.execute("SELECT COUNT(*) FROM records WHERE dataset_id=?", (r["id"],)).fetchone()[0])
-                for r in conn.execute("SELECT * FROM datasets ORDER BY id DESC")]
-    templates = [dict(r, tags=json.loads(r["tags"])) for r in conn.execute("SELECT * FROM templates ORDER BY id DESC")]
-    return render_template("index.html", datasets=datasets, templates=templates)
+    datasets, templates = db.list_datasets(conn), list_templates(conn)
+    ds_id, tpl_id = request.args.get("dataset", type=int), request.args.get("template", type=int)
+    q = request.args.get("q", "").strip()
+    ds = next((d for d in datasets if d["id"] == ds_id), None)
+    tpl = next((t for t in templates if t["id"] == tpl_id), None)
+    ctx = dict(datasets=datasets, templates=templates, ds=ds, tpl=tpl, q=q,
+               results=[], missing=[], unused=[], mapping={}, columns=[])
+    if ds and tpl:
+        session["last_gen"] = url_for("generate_page", **request.args)
+        columns, tags = ds["columns"], tpl["tags"]
+        mapping = json.loads(tpl["mapping"])
+        derived = derived_names(columns)
+        used = {mapping.get(t, t) for t in tags}
+        ctx.update(columns=columns, mapping=mapping,
+                   missing=[t for t in tags if mapping.get(t, t) not in set(columns) | derived],
+                   unused=[c for c in columns if c not in used and c not in derived],
+                   results=db.search_records(conn, ds["id"], q) if q else [])
+    return ctx
+
+
+@app.route("/")
+def home():
+    conn = get_db()
+    return render_template("home.html", datasets=db.list_datasets(conn), templates=list_templates(conn))
+
+
+@app.route("/about")
+def about():
+    return render_template("about.html")
+
+
+# ---------- datasets ----------
+@app.route("/datasets")
+def datasets_page():
+    return render_template("datasets.html", datasets=db.list_datasets(get_db()))
 
 
 @app.post("/datasets/upload")
@@ -57,23 +107,51 @@ def upload_dataset():
     name = request.form.get("name", "").strip()
     if not f or not f.filename.lower().endswith(".csv"):
         flash("Please choose a .csv file.", "error")
-        return redirect(url_for("index"))
+        return redirect(safe_back(url_for("datasets_page")))
     name = name or Path(f.filename).stem
     try:
         _, n = db.import_dataset(get_db(), name, f.read(), request.form.get("key_column", "").strip() or None)
         flash(f"Loaded {n} records into '{name}'.", "ok")
     except (ValueError, UnicodeDecodeError) as e:
         flash(f"Could not load CSV: {e}", "error")
-    return redirect(url_for("index"))
+    return redirect(safe_back(url_for("datasets_page")))
+
+
+@app.post("/datasets/<int:ds_id>/rename")
+def rename_dataset(ds_id):
+    name = request.form.get("name", "").strip()
+    if not name:
+        flash("Name can't be empty.", "error")
+    else:
+        try:
+            db.rename_dataset(get_db(), ds_id, name)
+            flash(f"Renamed to '{name}'.", "ok")
+        except sqlite3.IntegrityError:
+            flash(f"A dataset called '{name}' already exists.", "error")
+    return redirect(safe_back(url_for("datasets_page")))
+
+
+@app.post("/datasets/<int:ds_id>/delete")
+def delete_dataset(ds_id):
+    db.delete_dataset(get_db(), ds_id)
+    session.pop("last_gen", None)
+    flash("Dataset deleted.", "ok")
+    return redirect(safe_back(url_for("datasets_page")))
+
+
+# ---------- templates ----------
+@app.route("/templates")
+def templates_page():
+    return render_template("templates_page.html", templates=list_templates(get_db()))
 
 
 @app.post("/templates/upload")
 def upload_template():
     f = request.files.get("file")
-    ext = Path(f.filename).suffix.lower().lstrip(".") if f else ""
+    ext = Path(f.filename).suffix.lower().lstrip(".") if f and f.filename else ""
     if ext not in ("docx", "pdf"):
         flash("Templates must be .docx or .pdf.", "error")
-        return redirect(url_for("index"))
+        return redirect(safe_back(url_for("templates_page")))
     name = request.form.get("name", "").strip() or Path(f.filename).stem
     path = TEMPLATE_DIR / f"{uuid.uuid4().hex}.{ext}"
     f.save(path)
@@ -82,11 +160,11 @@ def upload_template():
     except Exception as e:  # corrupt or password-protected file
         path.unlink(missing_ok=True)
         flash(f"Could not read the template: {e}", "error")
-        return redirect(url_for("index"))
+        return redirect(safe_back(url_for("templates_page")))
     if not tags:
         path.unlink(missing_ok=True)
         flash("No tags found in that file. Check the tag syntax in tags.py.", "error")
-        return redirect(url_for("index"))
+        return redirect(safe_back(url_for("templates_page")))
     conn = get_db()
     old = conn.execute("SELECT file_path FROM templates WHERE name=?", (name,)).fetchone()
     with conn:
@@ -96,28 +174,36 @@ def upload_template():
     if old:
         Path(old["file_path"]).unlink(missing_ok=True)
     flash(f"Template '{name}' saved with {len(tags)} tags.", "ok")
-    return redirect(url_for("index"))
+    return redirect(safe_back(url_for("templates_page")))
 
 
-@app.route("/generate")
-def generate_page():
+@app.post("/templates/<int:tpl_id>/rename")
+def rename_template(tpl_id):
+    name = request.form.get("name", "").strip()
+    if not name:
+        flash("Name can't be empty.", "error")
+    else:
+        conn = get_db()
+        try:
+            with conn:
+                conn.execute("UPDATE templates SET name=? WHERE id=?", (name, tpl_id))
+            flash(f"Renamed to '{name}'.", "ok")
+        except sqlite3.IntegrityError:
+            flash(f"A template called '{name}' already exists.", "error")
+    return redirect(safe_back(url_for("templates_page")))
+
+
+@app.post("/templates/<int:tpl_id>/delete")
+def delete_template(tpl_id):
     conn = get_db()
-    ds_id, tpl_id = request.args.get("dataset", type=int), request.args.get("template", type=int)
-    q = request.args.get("q", "").strip()
-    ds = conn.execute("SELECT * FROM datasets WHERE id=?", (ds_id,)).fetchone() if ds_id else None
-    tpl = conn.execute("SELECT * FROM templates WHERE id=?", (tpl_id,)).fetchone() if tpl_id else None
-    if not ds or not tpl:
-        flash("Pick a dataset and a template first.", "error")
-        return redirect(url_for("index"))
-    columns, tags = json.loads(ds["columns"]), json.loads(tpl["tags"])
-    mapping = json.loads(tpl["mapping"])
-    available = set(columns) | derived_names(columns)
-    missing = [t for t in tags if mapping.get(t, t) not in available]
-    used = {mapping.get(t, t) for t in tags}
-    unused = [c for c in columns if c not in used and c not in derived_names(columns)]
-    results = db.search_records(conn, ds_id, q) if q else []
-    return render_template("generate.html", ds=ds, tpl=tpl, q=q, columns=columns, missing=missing,
-                           unused=unused, mapping=mapping, results=results, key_col=ds["key_column"])
+    row = conn.execute("SELECT file_path FROM templates WHERE id=?", (tpl_id,)).fetchone()
+    if row:
+        with conn:
+            conn.execute("DELETE FROM templates WHERE id=?", (tpl_id,))
+        Path(row["file_path"]).unlink(missing_ok=True)
+        session.pop("last_gen", None)
+        flash("Template deleted.", "ok")
+    return redirect(safe_back(url_for("templates_page")))
 
 
 @app.post("/templates/<int:tpl_id>/mapping")
@@ -127,7 +213,13 @@ def save_mapping(tpl_id):
     with conn:
         conn.execute("UPDATE templates SET mapping=? WHERE id=?", (json.dumps(mapping), tpl_id))
     flash("Column mapping saved.", "ok")
-    return redirect(request.form.get("back") or url_for("index"))
+    return redirect(safe_back(url_for("generate_page")))
+
+
+# ---------- generate ----------
+@app.route("/generate")
+def generate_page():
+    return render_template("generate.html", gen_action=url_for("generate_page"), **generate_context())
 
 
 @app.post("/generate/<int:record_id>/<int:tpl_id>")

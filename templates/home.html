@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block body %}
+<h1>Home</h1><p class="sub">Three steps. Everything is editable later.</p>
+<div class="grid">
+<div class="card"><h2><span class="step">1</span>Datasets</h2>
+<p class="mute">{{ datasets|length }} loaded{% if datasets %}: {{ datasets|map(attribute='name')|join(', ') }}{% endif %}</p>
+<a class="btn" href="{{ url_for('datasets_page') }}">Manage datasets</a></div>
+<div class="card"><h2><span class="step">2</span>Templates</h2>
+<p class="mute">{{ templates|length }} saved{% if templates %}: {{ templates|map(attribute='name')|join(', ') }}{% endif %}</p>
+<a class="btn" href="{{ url_for('templates_page') }}">Manage templates</a></div>
+<div class="card"><h2><span class="step">3</span>Generate</h2>
+<p class="mute">{% if has_generated %}Pick up where you left off.{% else %}Choose a dataset and a template, then search a record.{% endif %}</p>
+<a class="btn" href="{{ generate_url }}">{% if has_generated %}Back to Generate{% else %}Start generating{% endif %}</a></div>
+</div>
+{% endblock %}

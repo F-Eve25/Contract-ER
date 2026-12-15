@@ -86,20 +86,27 @@ def _like_escape(s):
 
 
 def search_records(conn, dataset_id, query, limit=50):
-    """Exact/prefix match on the key column first, then 'contains' anywhere in the row."""
-    q = _like_escape(query.strip())
+    """Search the key column and the VALUES of each row (never the column names).
+
+    Ranking: exact key match, key prefix, key contains, then a match in any other value.
+    The old version searched the raw JSON text, so a query like 'id' matched every row
+    because '"id"' is a JSON key in all of them."""
+    raw = query.strip()
+    q = _like_escape(raw)
     rows = conn.execute(
         """
-        SELECT id, lookup_key, data,
-               CASE WHEN lookup_key = ?1 THEN 0
-                    WHEN lookup_key LIKE ?2 ESCAPE '\\' THEN 1 ELSE 2 END AS rank
-        FROM records
-        WHERE dataset_id = ?3
-          AND (lookup_key LIKE ?4 ESCAPE '\\' OR data LIKE ?4 ESCAPE '\\')
-        ORDER BY rank, id
+        SELECT r.id, r.lookup_key, r.data,
+               CASE WHEN lower(r.lookup_key) = lower(?1) THEN 0
+                    WHEN r.lookup_key LIKE ?2 ESCAPE '\\' THEN 1
+                    WHEN r.lookup_key LIKE ?3 ESCAPE '\\' THEN 2 ELSE 3 END AS rank
+        FROM records r
+        WHERE r.dataset_id = ?4
+          AND (r.lookup_key LIKE ?3 ESCAPE '\\'
+               OR EXISTS (SELECT 1 FROM json_each(r.data) j WHERE j.value LIKE ?3 ESCAPE '\\'))
+        ORDER BY rank, r.id
         LIMIT ?5
         """,
-        (query.strip(), q + "%", dataset_id, "%" + q + "%", limit),
+        (raw, q + "%", "%" + q + "%", dataset_id, limit),
     ).fetchall()
     return [{"id": r["id"], "lookup_key": r["lookup_key"], "data": json.loads(r["data"])} for r in rows]
 
@@ -110,3 +117,21 @@ def get_record(conn, record_id):
         return None
     return {"id": r["id"], "dataset_id": r["dataset_id"], "lookup_key": r["lookup_key"],
             "data": json.loads(r["data"])}
+
+
+def list_datasets(conn):
+    out = []
+    for r in conn.execute("SELECT * FROM datasets ORDER BY name COLLATE NOCASE"):
+        n = conn.execute("SELECT COUNT(*) FROM records WHERE dataset_id=?", (r["id"],)).fetchone()[0]
+        out.append(dict(r, columns=json.loads(r["columns"]), n=n))
+    return out
+
+
+def rename_dataset(conn, ds_id, new_name):
+    with conn:
+        conn.execute("UPDATE datasets SET name=? WHERE id=?", (new_name, ds_id))
+
+
+def delete_dataset(conn, ds_id):
+    with conn:  # records go too (ON DELETE CASCADE)
+        conn.execute("DELETE FROM datasets WHERE id=?", (ds_id,))

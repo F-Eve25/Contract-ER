@@ -1,0 +1,18 @@
+<div class="card"><h2>Add a dataset</h2>
+<form method="post" action="{{ url_for('upload_dataset') }}" enctype="multipart/form-data" class="row">
+<input type="hidden" name="back" value="{{ back }}">
+<input type="file" name="file" accept=".csv" required>
+<input name="name" placeholder="Name (optional)">
+<input name="key_column" placeholder="ID column (default: first)">
+<button>Upload</button></form>
+<p class="mute" style="margin-bottom:0">Uploading an existing name replaces that dataset.</p></div>
+<div class="card"><h2>Your datasets</h2>
+{% if not datasets %}<p class="mute">Nothing yet.</p>{% else %}
+<table><tr><th>Name</th><th>Records</th><th>ID column</th><th>Columns</th><th></th></tr>
+{% for d in datasets %}<tr>
+<td><form class="inline" method="post" action="{{ url_for('rename_dataset', ds_id=d.id) }}"><input type="hidden" name="back" value="{{ back }}"><input name="name" value="{{ d.name }}" size="16"><button class="ghost">Rename</button></form></td>
+<td>{{ d.n }}</td><td>{{ d.key_column }}</td>
+<td><details><summary>{{ d.columns|length }}</summary>{% for c in d.columns %}<span class="tag">{{ c }}</span>{% endfor %}</details></td>
+<td><a class="btn ghost" href="{{ url_for('generate_page', dataset=d.id) }}">Use</a>
+<form class="inline" method="post" action="{{ url_for('delete_dataset', ds_id=d.id) }}" onsubmit="return confirm('Delete {{ d.name|e }} and all its records?')"><input type="hidden" name="back" value="{{ back }}"><button class="danger">Delete</button></form></td>
+</tr>{% endfor %}</table>{% endif %}</div>

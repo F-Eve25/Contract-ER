@@ -1,0 +1,32 @@
+<p class="mute">Search by ID{% if ds %} ({{ ds.key_column }}){% endif %} or any value.</p>
+<div class="card">
+<form method="get" action="{{ gen_action }}" class="row">
+<select name="dataset" required><option value="">Dataset…</option>
+{% for d in datasets %}<option value="{{ d.id }}" {{ 'selected' if ds and ds.id==d.id }}>{{ d.name }} ({{ d.n }})</option>{% endfor %}</select>
+<select name="template" required><option value="">Template…</option>
+{% for t in templates %}<option value="{{ t.id }}" {{ 'selected' if tpl and tpl.id==t.id }}>{{ t.name }} (.{{ t.file_type }})</option>{% endfor %}</select>
+<input name="q" value="{{ q }}" placeholder="Search ID or value" size="24" {{ 'autofocus' if ds and tpl }}>
+<button>Search</button></form>
+{% if not datasets or not templates %}<p class="warn">Add at least one <a href="{{ url_for('datasets_page') }}">dataset</a> and one <a href="{{ url_for('templates_page') }}">template</a> first.</p>{% endif %}
+</div>
+
+{% if ds and tpl %}
+{% if missing %}<div class="card"><p class="warn"><b>{{ missing|length }} tag(s) have no matching column:</b> {% for m in missing %}<span class="tag">{{ m }}</span>{% endfor %}</p>
+<p class="mute">They will print blank unless you map them below.</p></div>{% endif %}
+<div class="card"><details {{ 'open' if missing }}><summary>Column mapping</summary>
+<form method="post" action="{{ url_for('save_mapping', tpl_id=tpl.id) }}">
+<input type="hidden" name="back" value="{{ request.full_path.rstrip('?') }}">
+<table><tr><th>Template tag</th><th>Dataset column</th></tr>
+{% for t in tpl.tags %}{% set cur = mapping.get(t, t) %}<tr><td><span class="tag">{{ t }}</span></td>
+<td><select name="map_{{ t }}"><option value="">(same name)</option>
+{% for c in columns %}<option value="{{ c }}" {{ 'selected' if mapping.get(t)==c }}>{{ c }}</option>{% endfor %}</select></td></tr>{% endfor %}</table>
+<p><button>Save mapping</button></p></form></details></div>
+
+{% if q %}<div class="card"><h2>{{ results|length }} result{{ '' if results|length==1 else 's' }}</h2>
+{% if not results %}<p class="mute">Nothing matched “{{ q }}”.</p>{% else %}
+<table><tr><th>{{ key_col }}</th><th>Preview</th><th></th></tr>
+{% for r in results %}<tr><td><b>{{ r.lookup_key }}</b></td>
+<td class="mute">{% for k, v in r.data.items() if k != key_col and v %}{% if loop.index <= 4 %}{{ v }}{{ ' · ' if not loop.last and loop.index < 4 }}{% endif %}{% endfor %}</td>
+<td><form method="post" action="{{ url_for('generate', record_id=r.id, tpl_id=tpl.id) }}"><button>Generate .{{ tpl.file_type }}</button></form></td></tr>{% endfor %}</table>{% endif %}</div>
+{% else %}<p class="mute">Type an ID or a name above to find a record.</p>{% endif %}
+{% endif %}

@@ -1,0 +1,16 @@
+<div class="card"><h2>Add a template</h2>
+<form method="post" action="{{ url_for('upload_template') }}" enctype="multipart/form-data" class="row">
+<input type="hidden" name="back" value="{{ back }}">
+<input type="file" name="file" accept=".docx,.pdf" required>
+<input name="name" placeholder="Name (optional)"><button>Upload</button></form>
+<p class="mute" style="margin-bottom:0">.docx or .pdf with tags like <code>@column_name$</code>. Uploading an existing name replaces it.</p></div>
+<div class="card"><h2>Your templates</h2>
+{% if not templates %}<p class="mute">Nothing yet.</p>{% else %}
+<table><tr><th>Name</th><th>Type</th><th>Tags</th><th></th></tr>
+{% for t in templates %}<tr>
+<td><form class="inline" method="post" action="{{ url_for('rename_template', tpl_id=t.id) }}"><input type="hidden" name="back" value="{{ back }}"><input name="name" value="{{ t.name }}" size="16"><button class="ghost">Rename</button></form></td>
+<td>{{ t.file_type|upper }}</td>
+<td><details><summary>{{ t.tags|length }} tags</summary>{% for g in t.tags %}<span class="tag">{{ g }}</span>{% endfor %}</details></td>
+<td><a class="btn ghost" href="{{ url_for('generate_page', template=t.id) }}">Use</a>
+<form class="inline" method="post" action="{{ url_for('delete_template', tpl_id=t.id) }}" onsubmit="return confirm('Delete {{ t.name|e }}?')"><input type="hidden" name="back" value="{{ back }}"><button class="danger">Delete</button></form></td>
+</tr>{% endfor %}</table>{% endif %}</div>

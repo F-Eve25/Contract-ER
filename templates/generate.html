@@ -1,20 +1,4 @@
 {% extends "base.html" %}{% block body %}
-<p><a href="{{ url_for('index') }}">&larr; Back</a></p>
-<h2>{{ tpl.name }} <small>&times; {{ ds.name }}</small></h2>
-<form method="get"><input type="hidden" name="dataset" value="{{ ds.id }}"><input type="hidden" name="template" value="{{ tpl.id }}">
- <input name="q" value="{{ q }}" placeholder="Name or ID" size="40" autofocus><button>Search</button></form>
-
-{% if missing %}<section class="flash warn"><b>{{ missing|length }} tag(s) have no matching column</b> and will print blank. Map them to a column if the name differs:
-<form method="post" action="{{ url_for('save_mapping', tpl_id=tpl.id) }}">
-<input type="hidden" name="back" value="{{ request.full_path }}">
-<table>{% for t in missing %}<tr><td><code>{{ t }}</code></td><td><select name="map_{{ t }}"><option value="">(leave blank)</option>
-{% for c in columns %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select></td></tr>{% endfor %}</table>
-<button>Save mapping</button></form></section>{% endif %}
-{% if unused %}<details class="muted"><summary>{{ unused|length }} CSV column(s) are not used by this template</summary>{{ unused|join(", ") }}</details>{% endif %}
-
-{% if q %}<h3>{{ results|length }} match(es){% if results|length == 50 %} (showing first 50){% endif %}</h3>
-<table>{% for r in results %}<tr>
-<td><b>{{ r.lookup_key }}</b><br><small>{% for k, v in r.data.items() if v and k != key_col %}{% if loop.index <= 6 %}{{ k }}: {{ v }} &middot; {% endif %}{% endfor %}</small></td>
-<td><form method="post" action="{{ url_for('generate', record_id=r.id, tpl_id=tpl.id) }}"><button>Generate {{ tpl.file_type|upper }}</button></form></td></tr>
-{% else %}<tr><td>No records found.</td></tr>{% endfor %}</table>{% endif %}
+<h1>Generate</h1><p class="sub">Choose a dataset and template, then find a record and download.</p>
+{% include "_generate.html" %}
 {% endblock %}
