@@ -1,14 +1,30 @@
-{% extends "base.html" %}{% block body %}
-<h1>Home</h1><p class="sub">Three steps. Everything is editable later.</p>
-<div class="grid">
-<div class="card"><h2><span class="step">1</span>Datasets</h2>
-<p class="mute">{{ datasets|length }} loaded{% if datasets %}: {{ datasets|map(attribute='name')|join(', ') }}{% endif %}</p>
-<a class="btn" href="{{ url_for('datasets_page') }}">Manage datasets</a></div>
-<div class="card"><h2><span class="step">2</span>Templates</h2>
-<p class="mute">{{ templates|length }} saved{% if templates %}: {{ templates|map(attribute='name')|join(', ') }}{% endif %}</p>
-<a class="btn" href="{{ url_for('templates_page') }}">Manage templates</a></div>
-<div class="card"><h2><span class="step">3</span>Generate</h2>
-<p class="mute">{% if has_generated %}Pick up where you left off.{% else %}Choose a dataset and a template, then search a record.{% endif %}</p>
-<a class="btn" href="{{ generate_url }}">{% if has_generated %}Back to Generate{% else %}Start generating{% endif %}</a></div>
-</div>
+{% extends "base.html" %}
+{% block title %}Home | Contract Generator{% endblock %}
+{% block body %}
+<section aria-labelledby="welcome-heading">
+  <h1 id="welcome-heading">Welcome</h1>
+  <p class="sub">Turn a spreadsheet row into a finished contract in three steps.</p>
+  <div class="card">
+    <h2>What this tool does</h2>
+    <p>Upload a CSV of your records, upload a Word or PDF contract with tags such as <code>@column_name$</code> where values belong, pick a record, and download the filled document. Filled values print in bold, the blank lines around them are removed, and empty values keep their line so they can be written by hand.</p>
+    <!-- EDIT: add your own paragraph about your company / team / use case here. -->
+  </div>
+  <div class="grid welcome-steps">
+    <div class="card">
+      <h2><span class="step">1</span>Datasets</h2>
+      <p class="mute">CSV files. One row = one record. Pick the column used as the ID.</p>
+      <a class="btn" href="{{ url_for('datasets_page') }}">Manage datasets</a>
+    </div>
+    <div class="card">
+      <h2><span class="step">2</span>Templates</h2>
+      <p class="mute">.docx or .pdf files containing tags that match CSV column names.</p>
+      <a class="btn" href="{{ url_for('templates_page') }}">Manage templates</a>
+    </div>
+    <div class="card">
+      <h2><span class="step">3</span>Generate</h2>
+      <p class="mute">Choose a dataset and template, search an ID or name, download.</p>
+      <a class="btn" href="{{ generate_url }}">{% if has_generated %}Back to Generate{% else %}Start generating{% endif %}</a>
+    </div>
+  </div>
+</section>
 {% endblock %}

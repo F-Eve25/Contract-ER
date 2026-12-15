@@ -85,30 +85,58 @@ def _like_escape(s):
     return s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
-def search_records(conn, dataset_id, query, limit=50):
-    """Search the key column and the VALUES of each row (never the column names).
+_SEARCH_FILTER = r"""
+    r.dataset_id = :dataset
+    AND (:query = '' OR r.lookup_key LIKE :contains ESCAPE '\'
+         OR EXISTS (SELECT 1 FROM json_each(r.data) j WHERE j.value LIKE :contains ESCAPE '\'))
+"""
 
-    Ranking: exact key match, key prefix, key contains, then a match in any other value.
-    The old version searched the raw JSON text, so a query like 'id' matched every row
-    because '"id"' is a JSON key in all of them."""
+
+def _search_params(dataset_id, query):
     raw = query.strip()
     q = _like_escape(raw)
-    rows = conn.execute(
-        """
+    return {"dataset": dataset_id, "query": raw, "prefix": q + "%", "contains": "%" + q + "%"}
+
+
+def count_records(conn, dataset_id, query):
+    return conn.execute(
+        f"SELECT COUNT(*) FROM records r WHERE {_SEARCH_FILTER}",
+        _search_params(dataset_id, query),
+    ).fetchone()[0]
+
+
+def _search_rows(conn, dataset_id, query, limit=-1, offset=0, ids=None, all_selected=False):
+    params = _search_params(dataset_id, query)
+    params.update(limit=limit, offset=offset, ids=ids, all_selected=all_selected)
+    return conn.execute(
+        rf"""
         SELECT r.id, r.lookup_key, r.data,
-               CASE WHEN lower(r.lookup_key) = lower(?1) THEN 0
-                    WHEN r.lookup_key LIKE ?2 ESCAPE '\\' THEN 1
-                    WHEN r.lookup_key LIKE ?3 ESCAPE '\\' THEN 2 ELSE 3 END AS rank
+               CASE WHEN :query = '' OR lower(r.lookup_key) = lower(:query) THEN 0
+                    WHEN r.lookup_key LIKE :prefix ESCAPE '\' THEN 1
+                    WHEN r.lookup_key LIKE :contains ESCAPE '\' THEN 2 ELSE 3 END AS rank
         FROM records r
-        WHERE r.dataset_id = ?4
-          AND (r.lookup_key LIKE ?3 ESCAPE '\\'
-               OR EXISTS (SELECT 1 FROM json_each(r.data) j WHERE j.value LIKE ?3 ESCAPE '\\'))
+        WHERE {_SEARCH_FILTER}
+          AND (:ids IS NULL OR (r.id IN (SELECT value FROM json_each(:ids))) != :all_selected)
         ORDER BY rank, r.id
-        LIMIT ?5
+        LIMIT :limit OFFSET :offset
         """,
-        (raw, q + "%", "%" + q + "%", dataset_id, limit),
-    ).fetchall()
-    return [{"id": r["id"], "lookup_key": r["lookup_key"], "data": json.loads(r["data"])} for r in rows]
+        params,
+    )
+
+
+def _search_record(row):
+    return {"id": row["id"], "lookup_key": row["lookup_key"], "data": json.loads(row["data"])}
+
+
+def search_records(conn, dataset_id, query, limit=50, offset=0):
+    """Rank exact key matches first, then key prefixes, then other matching values."""
+    return [_search_record(row) for row in _search_rows(conn, dataset_id, query, limit, offset)]
+
+
+def selected_records(conn, dataset_id, query, ids, all_selected):
+    """Within the search, include the given IDs or exclude them when all is selected."""
+    for row in _search_rows(conn, dataset_id, query, ids=json.dumps(ids), all_selected=all_selected):
+        yield _search_record(row)
 
 
 def get_record(conn, record_id):

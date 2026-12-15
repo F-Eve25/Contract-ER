@@ -4,7 +4,10 @@ import os
 import re
 import sqlite3
 import uuid
+from itertools import chain
 from pathlib import Path
+from tempfile import SpooledTemporaryFile
+from zipfile import ZIP_DEFLATED, ZipFile
 
 from flask import (Flask, abort, flash, g, redirect, render_template, request,
                    send_file, session, url_for)
@@ -17,6 +20,7 @@ BASE = Path(__file__).parent
 DATA_DIR = BASE / "instance"
 TEMPLATE_DIR = DATA_DIR / "templates"
 DB_PATH = DATA_DIR / "contracts.db"
+RECORDS_PER_PAGE = 25
 TEMPLATE_DIR.mkdir(parents=True, exist_ok=True)
 
 app = Flask(__name__)
@@ -62,7 +66,7 @@ def list_templates(conn):
 
 # ---------- pages ----------
 def generate_context():
-    """State for the Generate section (shared by Home and the Generate tab)."""
+    """State for the Generate page."""
     conn = get_db()
     datasets, templates = db.list_datasets(conn), list_templates(conn)
     ds_id, tpl_id = request.args.get("dataset", type=int), request.args.get("template", type=int)
@@ -72,7 +76,10 @@ def generate_context():
     ctx = dict(datasets=datasets, templates=templates, ds=ds, tpl=tpl, q=q,
                results=[], missing=[], unused=[], mapping={}, columns=[])
     if ds and tpl:
-        session["last_gen"] = url_for("generate_page", **request.args)
+        total = db.count_records(conn, ds_id, q)
+        page_count = max(1, (total + RECORDS_PER_PAGE - 1) // RECORDS_PER_PAGE)
+        page = min(max(request.args.get("page", 1, type=int), 1), page_count)
+        session["last_gen"] = url_for("generate_page", dataset=ds_id, template=tpl_id, q=q, page=page)
         columns, tags = ds["columns"], tpl["tags"]
         mapping = json.loads(tpl["mapping"])
         derived = derived_names(columns)
@@ -80,19 +87,19 @@ def generate_context():
         ctx.update(columns=columns, mapping=mapping,
                    missing=[t for t in tags if mapping.get(t, t) not in set(columns) | derived],
                    unused=[c for c in columns if c not in used and c not in derived],
-                   results=db.search_records(conn, ds["id"], q) if q else [])
+                   total=total, page=page, page_count=page_count,
+                   results=db.search_records(conn, ds_id, q, RECORDS_PER_PAGE, (page - 1) * RECORDS_PER_PAGE))
     return ctx
 
 
 @app.route("/")
 def home():
-    conn = get_db()
-    return render_template("home.html", datasets=db.list_datasets(conn), templates=list_templates(conn))
+    return render_template("home.html")
 
 
 @app.route("/about")
 def about():
-    return render_template("about.html")
+    return redirect(url_for("home"))
 
 
 # ---------- datasets ----------
@@ -222,14 +229,7 @@ def generate_page():
     return render_template("generate.html", gen_action=url_for("generate_page"), **generate_context())
 
 
-@app.post("/generate/<int:record_id>/<int:tpl_id>")
-def generate(record_id, tpl_id):
-    conn = get_db()
-    rec = db.get_record(conn, record_id)
-    tpl = conn.execute("SELECT * FROM templates WHERE id=?", (tpl_id,)).fetchone()
-    if not rec or not tpl:
-        abort(404)
-    mapping = json.loads(tpl["mapping"])
+def render_document(rec, tpl, mapping):
     if tpl["file_type"] == "docx":
         content, blanks = fill_docx(tpl["file_path"], rec["data"], mapping)
         mime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -237,10 +237,72 @@ def generate(record_id, tpl_id):
         content, blanks, _ = fill_pdf(tpl["file_path"], rec["data"], mapping)
         mime = "application/pdf"
     if blanks:
-        app.logger.info("Blank tags for record %s: %s", record_id, blanks)
+        app.logger.info("Blank tags for record %s: %s", rec["id"], blanks)
     fname = f"{safe_name(tpl['name'])}_{safe_name(rec['lookup_key'])}.{tpl['file_type']}"
+    return fname, content, mime
+
+
+@app.post("/generate/<int:record_id>/<int:tpl_id>")
+def generate(record_id, tpl_id):
+    conn = get_db()
+    rec = db.get_record(conn, record_id)
+    tpl = conn.execute("SELECT * FROM templates WHERE id=?", (tpl_id,)).fetchone()
+    if not rec or not tpl:
+        abort(404)
+    fname, content, mime = render_document(rec, tpl, json.loads(tpl["mapping"]))
     return send_file(io.BytesIO(content), mimetype=mime, as_attachment=True, download_name=fname)
 
 
+@app.post("/generate/batch/<int:dataset_id>/<int:tpl_id>")
+def generate_batch(dataset_id, tpl_id):
+    conn = get_db()
+    dataset = conn.execute("SELECT name FROM datasets WHERE id=?", (dataset_id,)).fetchone()
+    tpl = conn.execute("SELECT * FROM templates WHERE id=?", (tpl_id,)).fetchone()
+    if not dataset or not tpl:
+        flash("The dataset or template was removed. Please choose it again.", "error")
+        return redirect(url_for("generate_page"))
+
+    q = request.form.get("q", "").strip()
+    try:
+        ids = json.loads(request.form.get("selection_ids", "[]"))
+    except ValueError:
+        abort(400)
+    if not isinstance(ids, list) or any(type(record_id) is not int or record_id < 1 for record_id in ids):
+        abort(400)
+
+    records = db.selected_records(conn, dataset_id, q, ids, request.form.get("selection_mode") == "all")
+    first = next(records, None)
+    if first is None:
+        flash("Select at least one record to generate.", "error")
+        return redirect(url_for("generate_page", dataset=dataset_id, template=tpl_id, q=q,
+                                page=request.form.get("page", 1, type=int)))
+
+    mapping = json.loads(tpl["mapping"])
+    second = next(records, None)
+    if second is None:
+        fname, content, mime = render_document(first, tpl, mapping)
+        return send_file(io.BytesIO(content), mimetype=mime, as_attachment=True, download_name=fname)
+
+    archive = SpooledTemporaryFile(max_size=8 * 1024 * 1024, mode="w+b")
+    try:
+        used_names = set()
+        with ZipFile(archive, mode="w", compression=ZIP_DEFLATED) as output:
+            for record in chain((first, second), records):
+                fname, content, _ = render_document(record, tpl, mapping)
+                stem, ext = os.path.splitext(fname)
+                suffix = 2
+                while fname.casefold() in used_names:
+                    fname = f"{stem}_{suffix}{ext}"
+                    suffix += 1
+                used_names.add(fname.casefold())
+                output.writestr(fname, content)
+        archive.seek(0)
+        download_name = f"{safe_name(tpl['name'])}_{safe_name(dataset['name'])}.zip"
+        return send_file(archive, mimetype="application/zip", as_attachment=True, download_name=download_name)
+    except BaseException:
+        archive.close()
+        raise
+
+
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True, port=5050)

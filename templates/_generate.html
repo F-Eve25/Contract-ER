@@ -5,7 +5,7 @@
 {% for d in datasets %}<option value="{{ d.id }}" {{ 'selected' if ds and ds.id==d.id }}>{{ d.name }} ({{ d.n }})</option>{% endfor %}</select>
 <select name="template" required><option value="">Template…</option>
 {% for t in templates %}<option value="{{ t.id }}" {{ 'selected' if tpl and tpl.id==t.id }}>{{ t.name }} (.{{ t.file_type }})</option>{% endfor %}</select>
-<input name="q" value="{{ q }}" placeholder="Search ID or value" size="24" {{ 'autofocus' if ds and tpl }}>
+<input name="q" value="{{ q }}" placeholder="Search ID or value" size="24">
 <button>Search</button></form>
 {% if not datasets or not templates %}<p class="warn">Add at least one <a href="{{ url_for('datasets_page') }}">dataset</a> and one <a href="{{ url_for('templates_page') }}">template</a> first.</p>{% endif %}
 </div>
@@ -22,11 +22,55 @@
 {% for c in columns %}<option value="{{ c }}" {{ 'selected' if mapping.get(t)==c }}>{{ c }}</option>{% endfor %}</select></td></tr>{% endfor %}</table>
 <p><button>Save mapping</button></p></form></details></div>
 
-{% if q %}<div class="card"><h2>{{ results|length }} result{{ '' if results|length==1 else 's' }}</h2>
-{% if not results %}<p class="mute">Nothing matched “{{ q }}”.</p>{% else %}
-<table><tr><th>{{ key_col }}</th><th>Preview</th><th></th></tr>
-{% for r in results %}<tr><td><b>{{ r.lookup_key }}</b></td>
-<td class="mute">{% for k, v in r.data.items() if k != key_col and v %}{% if loop.index <= 4 %}{{ v }}{{ ' · ' if not loop.last and loop.index < 4 }}{% endif %}{% endfor %}</td>
-<td><form method="post" action="{{ url_for('generate', record_id=r.id, tpl_id=tpl.id) }}"><button>Generate .{{ tpl.file_type }}</button></form></td></tr>{% endfor %}</table>{% endif %}</div>
-{% else %}<p class="mute">Type an ID or a name above to find a record.</p>{% endif %}
+<section class="card" id="results" aria-labelledby="results-title">
+  <h2 id="results-title">{{ total }} {{ 'result' if q else 'record' }}{{ '' if total == 1 else 's' }}</h2>
+  {% if not results %}
+  <p class="mute">{% if q %}Nothing matched “{{ q }}”.{% else %}This dataset has no records.{% endif %}</p>
+  {% else %}
+  <form id="generate-batch" method="post" action="{{ url_for('generate_batch', dataset_id=ds.id, tpl_id=tpl.id) }}"
+        data-total="{{ total }}">
+    <input type="hidden" name="q" value="{{ q }}">
+    <input type="hidden" name="page" value="{{ page }}">
+    <input type="hidden" name="selection_mode" value="manual">
+    <input type="hidden" name="selection_ids" value="[]">
+    <div class="row results-toolbar">
+      <div class="row">
+        <label><input type="checkbox" id="select-all"> Select all</label>
+        <span id="selection-count" class="mute" role="status">0 selected</span>
+      </div>
+      <button type="submit" disabled>Generate {{ tpl.file_type|upper }}</button>
+    </div>
+    <table>
+      <thead><tr>
+        <th scope="col" class="record-select" aria-label="Selection"></th>
+        <th scope="col">{{ ds.key_column }}</th>
+        <th scope="col">Preview</th>
+      </tr></thead>
+      <tbody>
+        {% for r in results %}
+        <tr>
+          <td class="record-select">
+            <input type="checkbox" data-record-id="{{ r.id }}" aria-label="Select record {{ r.lookup_key or r.id }}">
+          </td>
+          <td><b>{{ r.lookup_key }}</b></td>
+          <td class="mute">{% for k, v in r.data.items() if k != ds.key_column and v %}{% if loop.index <= 4 %}{{ v }}{{ ' · ' if not loop.last and loop.index < 4 }}{% endif %}{% endfor %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </form>
+  {% if page_count > 1 %}
+  <div class="row results-pagination" role="navigation" aria-label="Results pages">
+    {% if page > 1 %}
+    <a class="btn ghost" href="{{ url_for('generate_page', dataset=ds.id, template=tpl.id, q=q, page=page-1) }}#results" rel="prev">Previous</a>
+    {% endif %}
+    <span class="mute">Page {{ page }} of {{ page_count }}</span>
+    {% if page < page_count %}
+    <a class="btn ghost" href="{{ url_for('generate_page', dataset=ds.id, template=tpl.id, q=q, page=page+1) }}#results" rel="next">Next</a>
+    {% endif %}
+  </div>
+  {% endif %}
+  <script src="{{ url_for('static', filename='generate.js') }}" defer></script>
+  {% endif %}
+</section>
 {% endif %}
