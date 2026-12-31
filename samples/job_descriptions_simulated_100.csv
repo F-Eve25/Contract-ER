@@ -1,0 +1,401 @@
+job_id,job_title,department,supervisor_name,supervisor_title,work_location,work_arrangement,job_description,learning_objectives,work_schedule,weekly_hours,benefits_description,notice_period_days
+JOB-ENG-001,Backend Engineering Intern,Engineering,Budi Santoso,Engineering Manager,Jakarta Office,Hybrid (3 days onsite),"- Assist in building and maintaining REST APIs using Python and FastAPI.
+- Write unit tests and participate in code reviews.
+- Support database schema optimization and query debugging.","- Ship at least one API feature end-to-end.
+- Gain hands-on experience with CI/CD pipelines and automated testing.","Monday–Friday, 09:00–17:00",40,Lunch allowance and company laptop provided,30
+JOB-MKT-002,Digital Marketing Intern,Marketing,Siti Rahmawati,Marketing Lead,Jakarta Head Office,Hybrid (2 days onsite),"- Coordinate social media content calendars and campaign copywriting.
+- Track engagement metrics and compile weekly performance summaries.
+- Assist in market research and competitor analysis.","- Plan and execute one multi-channel promotional campaign.
+- Develop fluency in analytics dashboards and conversion reporting.","Monday–Friday, 09:00–17:00",40,Transport allowance and event pass access,14
+JOB-FIN-003,Finance & Operations Intern,Finance,Hendra Gunawan,Finance Manager,Jakarta Head Office,Onsite,"- Assist with monthly accounts payable and receivable reconciliation.
+- Organize vendor invoices and verify expense claims.
+- Support preparation of routine financial reports in Excel.","- Complete one monthly close cycle alongside the finance team.
+- Strengthen practical skills in financial modeling and audit readiness.","Monday–Friday, 08:30–16:30",40,Lunch allowance and transport stipend,14
+JOB-DAT-004,Data Analyst Intern,Data & Analytics,Dewi Lestari,Analytics Manager,Surabaya Office,Hybrid (3 days onsite),"- Clean and validate operational datasets using Python and SQL.
+- Build dashboards and summarize business performance trends.
+- Assist with ad hoc analysis and documentation of data definitions.","- Deliver one dashboard with documented business metrics.
+- Improve practical skills in SQL, data visualization, and analytical storytelling.","Monday–Friday, 09:00–17:00",40,Learning budget and company laptop provided,14
+JOB-HR-005,Human Resources Intern,People & Culture,Maya Putri,HR Business Partner,Jakarta Head Office,Onsite,"- Assist with interview scheduling and candidate communication.
+- Maintain employee records and support onboarding activities.
+- Prepare recruitment and workforce administration reports.","- Coordinate one complete recruitment or onboarding workflow.
+- Develop skills in HR administration and professional communication.","Monday–Friday, 09:00–17:00",40,Meal allowance and access to internal training,30
+JOB-UX-006,UI/UX Design Intern,Product Design,Rizky Pranata,Product Design Lead,Jakarta Head Office,Hybrid (2 days onsite),"- Create wireframes and interactive prototypes for product features.
+- Assist with usability testing and synthesis of user feedback.
+- Maintain design-system components and interface documentation.","- Present one tested prototype with design rationale.
+- Build experience in user research, prototyping, and design systems.","Monday–Friday, 09:00–17:00",40,Design software access and learning budget,14
+JOB-BD-007,Business Development Intern,Business Development,Arif Nugroho,Business Development Manager,Denpasar Office,Hybrid (2 days onsite),"- Research prospective clients and maintain lead information.
+- Prepare presentation materials and support client meetings.
+- Track pipeline activity and compile weekly progress reports.","- Contribute to one prospecting campaign and its performance review.
+- Develop skills in market research, presentations, and CRM workflows.","Monday–Friday, 09:00–17:00",40,Transport allowance and client-event access,14
+JOB-QA-008,Software QA Intern,Quality Assurance,Andi Saputra,QA Lead,Jakarta Head Office,Hybrid (3 days onsite),"- Execute functional test cases and document software defects.
+- Assist in preparing automated tests for web applications.
+- Verify fixes and maintain regression test documentation.","- Create and execute a test suite for one application module.
+- Gain experience with defect tracking and software testing practices.","Monday–Friday, 09:00–17:00",40,Company laptop and technical training,14
+JOB-COM-009,Content Writing Intern,Communications,Nadia Permata,Communications Manager,Jakarta Head Office,Hybrid (2 days onsite),"- Draft and proofread articles, newsletters, and website content.
+- Research topics and verify information before publication.
+- Coordinate revisions with internal subject-matter contributors.","- Publish a small portfolio of reviewed content pieces.
+- Improve research, editing, and audience-focused writing skills.","Monday–Friday, 09:00–17:00",40,Editorial mentoring and event access,30
+JOB-OPS-010,Supply Chain Intern,Operations,Fajar Wibowo,Operations Manager,Bogor Office,Onsite,"- Monitor inventory and update purchase and delivery trackers.
+- Assist with supplier coordination and order documentation.
+- Analyze basic logistics performance and delivery exceptions.","- Prepare one supply chain performance summary.
+- Develop skills in inventory control, coordination, and operational analysis.","Monday–Friday, 08:30–16:30",40,Lunch allowance and transport stipend,14
+JOB-ENG-011,Backend Engineering Intern (Team 2),Engineering,Budi Santoso,Engineering Manager,Jakarta Head Office,Hybrid (3 days onsite),"- Assist in building and maintaining REST APIs using Python and FastAPI.
+- Write unit tests and participate in code reviews.
+- Support database schema optimization and query debugging.","- Ship at least one API feature end-to-end.
+- Gain hands-on experience with CI/CD pipelines and automated testing.","Monday–Friday, 09:00–17:00",40,Lunch allowance and company laptop provided,14
+JOB-MKT-012,Digital Marketing Intern (Team 2),Marketing,Siti Rahmawati,Marketing Lead,Jakarta Head Office,Hybrid (2 days onsite),"- Coordinate social media content calendars and campaign copywriting.
+- Track engagement metrics and compile weekly performance summaries.
+- Assist in market research and competitor analysis.","- Plan and execute one multi-channel promotional campaign.
+- Develop fluency in analytics dashboards and conversion reporting.","Monday–Friday, 09:00–17:00",40,Transport allowance and event pass access,14
+JOB-FIN-013,Finance & Operations Intern (Team 2),Finance,Hendra Gunawan,Finance Manager,Yogyakarta Office,Onsite,"- Assist with monthly accounts payable and receivable reconciliation.
+- Organize vendor invoices and verify expense claims.
+- Support preparation of routine financial reports in Excel.","- Complete one monthly close cycle alongside the finance team.
+- Strengthen practical skills in financial modeling and audit readiness.","Monday–Friday, 08:30–16:30",40,Lunch allowance and transport stipend,30
+JOB-DAT-014,Data Analyst Intern (Team 2),Data & Analytics,Dewi Lestari,Analytics Manager,Jakarta Head Office,Hybrid (3 days onsite),"- Clean and validate operational datasets using Python and SQL.
+- Build dashboards and summarize business performance trends.
+- Assist with ad hoc analysis and documentation of data definitions.","- Deliver one dashboard with documented business metrics.
+- Improve practical skills in SQL, data visualization, and analytical storytelling.","Monday–Friday, 09:00–17:00",40,Learning budget and company laptop provided,14
+JOB-HR-015,Human Resources Intern (Team 2),People & Culture,Maya Putri,HR Business Partner,Jakarta Head Office,Onsite,"- Assist with interview scheduling and candidate communication.
+- Maintain employee records and support onboarding activities.
+- Prepare recruitment and workforce administration reports.","- Coordinate one complete recruitment or onboarding workflow.
+- Develop skills in HR administration and professional communication.","Monday–Friday, 09:00–17:00",40,Meal allowance and access to internal training,14
+JOB-UX-016,UI/UX Design Intern (Team 2),Product Design,Rizky Pranata,Product Design Lead,Medan Office,Hybrid (2 days onsite),"- Create wireframes and interactive prototypes for product features.
+- Assist with usability testing and synthesis of user feedback.
+- Maintain design-system components and interface documentation.","- Present one tested prototype with design rationale.
+- Build experience in user research, prototyping, and design systems.","Monday–Friday, 09:00–17:00",40,Design software access and learning budget,14
+JOB-BD-017,Business Development Intern (Team 2),Business Development,Arif Nugroho,Business Development Manager,Jakarta Head Office,Hybrid (2 days onsite),"- Research prospective clients and maintain lead information.
+- Prepare presentation materials and support client meetings.
+- Track pipeline activity and compile weekly progress reports.","- Contribute to one prospecting campaign and its performance review.
+- Develop skills in market research, presentations, and CRM workflows.","Monday–Friday, 09:00–17:00",40,Transport allowance and client-event access,30
+JOB-QA-018,Software QA Intern (Team 2),Quality Assurance,Andi Saputra,QA Lead,Jakarta Head Office,Hybrid (3 days onsite),"- Execute functional test cases and document software defects.
+- Assist in preparing automated tests for web applications.
+- Verify fixes and maintain regression test documentation.","- Create and execute a test suite for one application module.
+- Gain experience with defect tracking and software testing practices.","Monday–Friday, 09:00–17:00",40,Company laptop and technical training,14
+JOB-COM-019,Content Writing Intern (Team 2),Communications,Nadia Permata,Communications Manager,Malang Office,Hybrid (2 days onsite),"- Draft and proofread articles, newsletters, and website content.
+- Research topics and verify information before publication.
+- Coordinate revisions with internal subject-matter contributors.","- Publish a small portfolio of reviewed content pieces.
+- Improve research, editing, and audience-focused writing skills.","Monday–Friday, 09:00–17:00",40,Editorial mentoring and event access,14
+JOB-OPS-020,Supply Chain Intern (Team 2),Operations,Fajar Wibowo,Operations Manager,Jakarta Head Office,Onsite,"- Monitor inventory and update purchase and delivery trackers.
+- Assist with supplier coordination and order documentation.
+- Analyze basic logistics performance and delivery exceptions.","- Prepare one supply chain performance summary.
+- Develop skills in inventory control, coordination, and operational analysis.","Monday–Friday, 08:30–16:30",40,Lunch allowance and transport stipend,14
+JOB-ENG-021,Backend Engineering Intern (Team 3),Engineering,Budi Santoso,Engineering Manager,Jakarta Head Office,Hybrid (3 days onsite),"- Assist in building and maintaining REST APIs using Python and FastAPI.
+- Write unit tests and participate in code reviews.
+- Support database schema optimization and query debugging.","- Ship at least one API feature end-to-end.
+- Gain hands-on experience with CI/CD pipelines and automated testing.","Monday–Friday, 09:00–17:00",40,Lunch allowance and company laptop provided,30
+JOB-MKT-022,Digital Marketing Intern (Team 3),Marketing,Siti Rahmawati,Marketing Lead,Bandung Office,Hybrid (2 days onsite),"- Coordinate social media content calendars and campaign copywriting.
+- Track engagement metrics and compile weekly performance summaries.
+- Assist in market research and competitor analysis.","- Plan and execute one multi-channel promotional campaign.
+- Develop fluency in analytics dashboards and conversion reporting.","Monday–Friday, 09:00–17:00",40,Transport allowance and event pass access,14
+JOB-FIN-023,Finance & Operations Intern (Team 3),Finance,Hendra Gunawan,Finance Manager,Jakarta Head Office,Onsite,"- Assist with monthly accounts payable and receivable reconciliation.
+- Organize vendor invoices and verify expense claims.
+- Support preparation of routine financial reports in Excel.","- Complete one monthly close cycle alongside the finance team.
+- Strengthen practical skills in financial modeling and audit readiness.","Monday–Friday, 08:30–16:30",40,Lunch allowance and transport stipend,14
+JOB-DAT-024,Data Analyst Intern (Team 3),Data & Analytics,Dewi Lestari,Analytics Manager,Jakarta Head Office,Hybrid (3 days onsite),"- Clean and validate operational datasets using Python and SQL.
+- Build dashboards and summarize business performance trends.
+- Assist with ad hoc analysis and documentation of data definitions.","- Deliver one dashboard with documented business metrics.
+- Improve practical skills in SQL, data visualization, and analytical storytelling.","Monday–Friday, 09:00–17:00",40,Learning budget and company laptop provided,14
+JOB-HR-025,Human Resources Intern (Team 3),People & Culture,Maya Putri,HR Business Partner,Semarang Office,Onsite,"- Assist with interview scheduling and candidate communication.
+- Maintain employee records and support onboarding activities.
+- Prepare recruitment and workforce administration reports.","- Coordinate one complete recruitment or onboarding workflow.
+- Develop skills in HR administration and professional communication.","Monday–Friday, 09:00–17:00",40,Meal allowance and access to internal training,30
+JOB-UX-026,UI/UX Design Intern (Team 3),Product Design,Rizky Pranata,Product Design Lead,Jakarta Head Office,Hybrid (2 days onsite),"- Create wireframes and interactive prototypes for product features.
+- Assist with usability testing and synthesis of user feedback.
+- Maintain design-system components and interface documentation.","- Present one tested prototype with design rationale.
+- Build experience in user research, prototyping, and design systems.","Monday–Friday, 09:00–17:00",40,Design software access and learning budget,14
+JOB-BD-027,Business Development Intern (Team 3),Business Development,Arif Nugroho,Business Development Manager,Jakarta Head Office,Hybrid (2 days onsite),"- Research prospective clients and maintain lead information.
+- Prepare presentation materials and support client meetings.
+- Track pipeline activity and compile weekly progress reports.","- Contribute to one prospecting campaign and its performance review.
+- Develop skills in market research, presentations, and CRM workflows.","Monday–Friday, 09:00–17:00",40,Transport allowance and client-event access,14
+JOB-QA-028,Software QA Intern (Team 3),Quality Assurance,Andi Saputra,QA Lead,Makassar Office,Hybrid (3 days onsite),"- Execute functional test cases and document software defects.
+- Assist in preparing automated tests for web applications.
+- Verify fixes and maintain regression test documentation.","- Create and execute a test suite for one application module.
+- Gain experience with defect tracking and software testing practices.","Monday–Friday, 09:00–17:00",40,Company laptop and technical training,14
+JOB-COM-029,Content Writing Intern (Team 3),Communications,Nadia Permata,Communications Manager,Jakarta Head Office,Hybrid (2 days onsite),"- Draft and proofread articles, newsletters, and website content.
+- Research topics and verify information before publication.
+- Coordinate revisions with internal subject-matter contributors.","- Publish a small portfolio of reviewed content pieces.
+- Improve research, editing, and audience-focused writing skills.","Monday–Friday, 09:00–17:00",40,Editorial mentoring and event access,30
+JOB-OPS-030,Supply Chain Intern (Team 3),Operations,Fajar Wibowo,Operations Manager,Jakarta Head Office,Onsite,"- Monitor inventory and update purchase and delivery trackers.
+- Assist with supplier coordination and order documentation.
+- Analyze basic logistics performance and delivery exceptions.","- Prepare one supply chain performance summary.
+- Develop skills in inventory control, coordination, and operational analysis.","Monday–Friday, 08:30–16:30",40,Lunch allowance and transport stipend,14
+JOB-ENG-031,Backend Engineering Intern (Team 4),Engineering,Budi Santoso,Engineering Manager,Jakarta Office,Hybrid (3 days onsite),"- Assist in building and maintaining REST APIs using Python and FastAPI.
+- Write unit tests and participate in code reviews.
+- Support database schema optimization and query debugging.","- Ship at least one API feature end-to-end.
+- Gain hands-on experience with CI/CD pipelines and automated testing.","Monday–Friday, 09:00–17:00",40,Lunch allowance and company laptop provided,14
+JOB-MKT-032,Digital Marketing Intern (Team 4),Marketing,Siti Rahmawati,Marketing Lead,Jakarta Head Office,Hybrid (2 days onsite),"- Coordinate social media content calendars and campaign copywriting.
+- Track engagement metrics and compile weekly performance summaries.
+- Assist in market research and competitor analysis.","- Plan and execute one multi-channel promotional campaign.
+- Develop fluency in analytics dashboards and conversion reporting.","Monday–Friday, 09:00–17:00",40,Transport allowance and event pass access,14
+JOB-FIN-033,Finance & Operations Intern (Team 4),Finance,Hendra Gunawan,Finance Manager,Jakarta Head Office,Onsite,"- Assist with monthly accounts payable and receivable reconciliation.
+- Organize vendor invoices and verify expense claims.
+- Support preparation of routine financial reports in Excel.","- Complete one monthly close cycle alongside the finance team.
+- Strengthen practical skills in financial modeling and audit readiness.","Monday–Friday, 08:30–16:30",40,Lunch allowance and transport stipend,30
+JOB-DAT-034,Data Analyst Intern (Team 4),Data & Analytics,Dewi Lestari,Analytics Manager,Surabaya Office,Hybrid (3 days onsite),"- Clean and validate operational datasets using Python and SQL.
+- Build dashboards and summarize business performance trends.
+- Assist with ad hoc analysis and documentation of data definitions.","- Deliver one dashboard with documented business metrics.
+- Improve practical skills in SQL, data visualization, and analytical storytelling.","Monday–Friday, 09:00–17:00",40,Learning budget and company laptop provided,14
+JOB-HR-035,Human Resources Intern (Team 4),People & Culture,Maya Putri,HR Business Partner,Jakarta Head Office,Onsite,"- Assist with interview scheduling and candidate communication.
+- Maintain employee records and support onboarding activities.
+- Prepare recruitment and workforce administration reports.","- Coordinate one complete recruitment or onboarding workflow.
+- Develop skills in HR administration and professional communication.","Monday–Friday, 09:00–17:00",40,Meal allowance and access to internal training,14
+JOB-UX-036,UI/UX Design Intern (Team 4),Product Design,Rizky Pranata,Product Design Lead,Jakarta Head Office,Hybrid (2 days onsite),"- Create wireframes and interactive prototypes for product features.
+- Assist with usability testing and synthesis of user feedback.
+- Maintain design-system components and interface documentation.","- Present one tested prototype with design rationale.
+- Build experience in user research, prototyping, and design systems.","Monday–Friday, 09:00–17:00",40,Design software access and learning budget,14
+JOB-BD-037,Business Development Intern (Team 4),Business Development,Arif Nugroho,Business Development Manager,Denpasar Office,Hybrid (2 days onsite),"- Research prospective clients and maintain lead information.
+- Prepare presentation materials and support client meetings.
+- Track pipeline activity and compile weekly progress reports.","- Contribute to one prospecting campaign and its performance review.
+- Develop skills in market research, presentations, and CRM workflows.","Monday–Friday, 09:00–17:00",40,Transport allowance and client-event access,30
+JOB-QA-038,Software QA Intern (Team 4),Quality Assurance,Andi Saputra,QA Lead,Jakarta Head Office,Hybrid (3 days onsite),"- Execute functional test cases and document software defects.
+- Assist in preparing automated tests for web applications.
+- Verify fixes and maintain regression test documentation.","- Create and execute a test suite for one application module.
+- Gain experience with defect tracking and software testing practices.","Monday–Friday, 09:00–17:00",40,Company laptop and technical training,14
+JOB-COM-039,Content Writing Intern (Team 4),Communications,Nadia Permata,Communications Manager,Jakarta Head Office,Hybrid (2 days onsite),"- Draft and proofread articles, newsletters, and website content.
+- Research topics and verify information before publication.
+- Coordinate revisions with internal subject-matter contributors.","- Publish a small portfolio of reviewed content pieces.
+- Improve research, editing, and audience-focused writing skills.","Monday–Friday, 09:00–17:00",40,Editorial mentoring and event access,14
+JOB-OPS-040,Supply Chain Intern (Team 4),Operations,Fajar Wibowo,Operations Manager,Bogor Office,Onsite,"- Monitor inventory and update purchase and delivery trackers.
+- Assist with supplier coordination and order documentation.
+- Analyze basic logistics performance and delivery exceptions.","- Prepare one supply chain performance summary.
+- Develop skills in inventory control, coordination, and operational analysis.","Monday–Friday, 08:30–16:30",40,Lunch allowance and transport stipend,14
+JOB-ENG-041,Backend Engineering Intern (Team 5),Engineering,Budi Santoso,Engineering Manager,Jakarta Head Office,Hybrid (3 days onsite),"- Assist in building and maintaining REST APIs using Python and FastAPI.
+- Write unit tests and participate in code reviews.
+- Support database schema optimization and query debugging.","- Ship at least one API feature end-to-end.
+- Gain hands-on experience with CI/CD pipelines and automated testing.","Monday–Friday, 09:00–17:00",40,Lunch allowance and company laptop provided,30
+JOB-MKT-042,Digital Marketing Intern (Team 5),Marketing,Siti Rahmawati,Marketing Lead,Jakarta Head Office,Hybrid (2 days onsite),"- Coordinate social media content calendars and campaign copywriting.
+- Track engagement metrics and compile weekly performance summaries.
+- Assist in market research and competitor analysis.","- Plan and execute one multi-channel promotional campaign.
+- Develop fluency in analytics dashboards and conversion reporting.","Monday–Friday, 09:00–17:00",40,Transport allowance and event pass access,14
+JOB-FIN-043,Finance & Operations Intern (Team 5),Finance,Hendra Gunawan,Finance Manager,Yogyakarta Office,Onsite,"- Assist with monthly accounts payable and receivable reconciliation.
+- Organize vendor invoices and verify expense claims.
+- Support preparation of routine financial reports in Excel.","- Complete one monthly close cycle alongside the finance team.
+- Strengthen practical skills in financial modeling and audit readiness.","Monday–Friday, 08:30–16:30",40,Lunch allowance and transport stipend,14
+JOB-DAT-044,Data Analyst Intern (Team 5),Data & Analytics,Dewi Lestari,Analytics Manager,Jakarta Head Office,Hybrid (3 days onsite),"- Clean and validate operational datasets using Python and SQL.
+- Build dashboards and summarize business performance trends.
+- Assist with ad hoc analysis and documentation of data definitions.","- Deliver one dashboard with documented business metrics.
+- Improve practical skills in SQL, data visualization, and analytical storytelling.","Monday–Friday, 09:00–17:00",40,Learning budget and company laptop provided,14
+JOB-HR-045,Human Resources Intern (Team 5),People & Culture,Maya Putri,HR Business Partner,Jakarta Head Office,Onsite,"- Assist with interview scheduling and candidate communication.
+- Maintain employee records and support onboarding activities.
+- Prepare recruitment and workforce administration reports.","- Coordinate one complete recruitment or onboarding workflow.
+- Develop skills in HR administration and professional communication.","Monday–Friday, 09:00–17:00",40,Meal allowance and access to internal training,30
+JOB-UX-046,UI/UX Design Intern (Team 5),Product Design,Rizky Pranata,Product Design Lead,Medan Office,Hybrid (2 days onsite),"- Create wireframes and interactive prototypes for product features.
+- Assist with usability testing and synthesis of user feedback.
+- Maintain design-system components and interface documentation.","- Present one tested prototype with design rationale.
+- Build experience in user research, prototyping, and design systems.","Monday–Friday, 09:00–17:00",40,Design software access and learning budget,14
+JOB-BD-047,Business Development Intern (Team 5),Business Development,Arif Nugroho,Business Development Manager,Jakarta Head Office,Hybrid (2 days onsite),"- Research prospective clients and maintain lead information.
+- Prepare presentation materials and support client meetings.
+- Track pipeline activity and compile weekly progress reports.","- Contribute to one prospecting campaign and its performance review.
+- Develop skills in market research, presentations, and CRM workflows.","Monday–Friday, 09:00–17:00",40,Transport allowance and client-event access,14
+JOB-QA-048,Software QA Intern (Team 5),Quality Assurance,Andi Saputra,QA Lead,Jakarta Head Office,Hybrid (3 days onsite),"- Execute functional test cases and document software defects.
+- Assist in preparing automated tests for web applications.
+- Verify fixes and maintain regression test documentation.","- Create and execute a test suite for one application module.
+- Gain experience with defect tracking and software testing practices.","Monday–Friday, 09:00–17:00",40,Company laptop and technical training,14
+JOB-COM-049,Content Writing Intern (Team 5),Communications,Nadia Permata,Communications Manager,Malang Office,Hybrid (2 days onsite),"- Draft and proofread articles, newsletters, and website content.
+- Research topics and verify information before publication.
+- Coordinate revisions with internal subject-matter contributors.","- Publish a small portfolio of reviewed content pieces.
+- Improve research, editing, and audience-focused writing skills.","Monday–Friday, 09:00–17:00",40,Editorial mentoring and event access,30
+JOB-OPS-050,Supply Chain Intern (Team 5),Operations,Fajar Wibowo,Operations Manager,Jakarta Head Office,Onsite,"- Monitor inventory and update purchase and delivery trackers.
+- Assist with supplier coordination and order documentation.
+- Analyze basic logistics performance and delivery exceptions.","- Prepare one supply chain performance summary.
+- Develop skills in inventory control, coordination, and operational analysis.","Monday–Friday, 08:30–16:30",40,Lunch allowance and transport stipend,14
+JOB-ENG-051,Backend Engineering Intern (Team 6),Engineering,Budi Santoso,Engineering Manager,Jakarta Head Office,Hybrid (3 days onsite),"- Assist in building and maintaining REST APIs using Python and FastAPI.
+- Write unit tests and participate in code reviews.
+- Support database schema optimization and query debugging.","- Ship at least one API feature end-to-end.
+- Gain hands-on experience with CI/CD pipelines and automated testing.","Monday–Friday, 09:00–17:00",40,Lunch allowance and company laptop provided,14
+JOB-MKT-052,Digital Marketing Intern (Team 6),Marketing,Siti Rahmawati,Marketing Lead,Bandung Office,Hybrid (2 days onsite),"- Coordinate social media content calendars and campaign copywriting.
+- Track engagement metrics and compile weekly performance summaries.
+- Assist in market research and competitor analysis.","- Plan and execute one multi-channel promotional campaign.
+- Develop fluency in analytics dashboards and conversion reporting.","Monday–Friday, 09:00–17:00",40,Transport allowance and event pass access,14
+JOB-FIN-053,Finance & Operations Intern (Team 6),Finance,Hendra Gunawan,Finance Manager,Jakarta Head Office,Onsite,"- Assist with monthly accounts payable and receivable reconciliation.
+- Organize vendor invoices and verify expense claims.
+- Support preparation of routine financial reports in Excel.","- Complete one monthly close cycle alongside the finance team.
+- Strengthen practical skills in financial modeling and audit readiness.","Monday–Friday, 08:30–16:30",40,Lunch allowance and transport stipend,30
+JOB-DAT-054,Data Analyst Intern (Team 6),Data & Analytics,Dewi Lestari,Analytics Manager,Jakarta Head Office,Hybrid (3 days onsite),"- Clean and validate operational datasets using Python and SQL.
+- Build dashboards and summarize business performance trends.
+- Assist with ad hoc analysis and documentation of data definitions.","- Deliver one dashboard with documented business metrics.
+- Improve practical skills in SQL, data visualization, and analytical storytelling.","Monday–Friday, 09:00–17:00",40,Learning budget and company laptop provided,14
+JOB-HR-055,Human Resources Intern (Team 6),People & Culture,Maya Putri,HR Business Partner,Semarang Office,Onsite,"- Assist with interview scheduling and candidate communication.
+- Maintain employee records and support onboarding activities.
+- Prepare recruitment and workforce administration reports.","- Coordinate one complete recruitment or onboarding workflow.
+- Develop skills in HR administration and professional communication.","Monday–Friday, 09:00–17:00",40,Meal allowance and access to internal training,14
+JOB-UX-056,UI/UX Design Intern (Team 6),Product Design,Rizky Pranata,Product Design Lead,Jakarta Head Office,Hybrid (2 days onsite),"- Create wireframes and interactive prototypes for product features.
+- Assist with usability testing and synthesis of user feedback.
+- Maintain design-system components and interface documentation.","- Present one tested prototype with design rationale.
+- Build experience in user research, prototyping, and design systems.","Monday–Friday, 09:00–17:00",40,Design software access and learning budget,14
+JOB-BD-057,Business Development Intern (Team 6),Business Development,Arif Nugroho,Business Development Manager,Jakarta Head Office,Hybrid (2 days onsite),"- Research prospective clients and maintain lead information.
+- Prepare presentation materials and support client meetings.
+- Track pipeline activity and compile weekly progress reports.","- Contribute to one prospecting campaign and its performance review.
+- Develop skills in market research, presentations, and CRM workflows.","Monday–Friday, 09:00–17:00",40,Transport allowance and client-event access,30
+JOB-QA-058,Software QA Intern (Team 6),Quality Assurance,Andi Saputra,QA Lead,Makassar Office,Hybrid (3 days onsite),"- Execute functional test cases and document software defects.
+- Assist in preparing automated tests for web applications.
+- Verify fixes and maintain regression test documentation.","- Create and execute a test suite for one application module.
+- Gain experience with defect tracking and software testing practices.","Monday–Friday, 09:00–17:00",40,Company laptop and technical training,14
+JOB-COM-059,Content Writing Intern (Team 6),Communications,Nadia Permata,Communications Manager,Jakarta Head Office,Hybrid (2 days onsite),"- Draft and proofread articles, newsletters, and website content.
+- Research topics and verify information before publication.
+- Coordinate revisions with internal subject-matter contributors.","- Publish a small portfolio of reviewed content pieces.
+- Improve research, editing, and audience-focused writing skills.","Monday–Friday, 09:00–17:00",40,Editorial mentoring and event access,14
+JOB-OPS-060,Supply Chain Intern (Team 6),Operations,Fajar Wibowo,Operations Manager,Jakarta Head Office,Onsite,"- Monitor inventory and update purchase and delivery trackers.
+- Assist with supplier coordination and order documentation.
+- Analyze basic logistics performance and delivery exceptions.","- Prepare one supply chain performance summary.
+- Develop skills in inventory control, coordination, and operational analysis.","Monday–Friday, 08:30–16:30",40,Lunch allowance and transport stipend,14
+JOB-ENG-061,Backend Engineering Intern (Team 7),Engineering,Budi Santoso,Engineering Manager,Jakarta Office,Hybrid (3 days onsite),"- Assist in building and maintaining REST APIs using Python and FastAPI.
+- Write unit tests and participate in code reviews.
+- Support database schema optimization and query debugging.","- Ship at least one API feature end-to-end.
+- Gain hands-on experience with CI/CD pipelines and automated testing.","Monday–Friday, 09:00–17:00",40,Lunch allowance and company laptop provided,30
+JOB-MKT-062,Digital Marketing Intern (Team 7),Marketing,Siti Rahmawati,Marketing Lead,Jakarta Head Office,Hybrid (2 days onsite),"- Coordinate social media content calendars and campaign copywriting.
+- Track engagement metrics and compile weekly performance summaries.
+- Assist in market research and competitor analysis.","- Plan and execute one multi-channel promotional campaign.
+- Develop fluency in analytics dashboards and conversion reporting.","Monday–Friday, 09:00–17:00",40,Transport allowance and event pass access,14
+JOB-FIN-063,Finance & Operations Intern (Team 7),Finance,Hendra Gunawan,Finance Manager,Jakarta Head Office,Onsite,"- Assist with monthly accounts payable and receivable reconciliation.
+- Organize vendor invoices and verify expense claims.
+- Support preparation of routine financial reports in Excel.","- Complete one monthly close cycle alongside the finance team.
+- Strengthen practical skills in financial modeling and audit readiness.","Monday–Friday, 08:30–16:30",40,Lunch allowance and transport stipend,14
+JOB-DAT-064,Data Analyst Intern (Team 7),Data & Analytics,Dewi Lestari,Analytics Manager,Surabaya Office,Hybrid (3 days onsite),"- Clean and validate operational datasets using Python and SQL.
+- Build dashboards and summarize business performance trends.
+- Assist with ad hoc analysis and documentation of data definitions.","- Deliver one dashboard with documented business metrics.
+- Improve practical skills in SQL, data visualization, and analytical storytelling.","Monday–Friday, 09:00–17:00",40,Learning budget and company laptop provided,14
+JOB-HR-065,Human Resources Intern (Team 7),People & Culture,Maya Putri,HR Business Partner,Jakarta Head Office,Onsite,"- Assist with interview scheduling and candidate communication.
+- Maintain employee records and support onboarding activities.
+- Prepare recruitment and workforce administration reports.","- Coordinate one complete recruitment or onboarding workflow.
+- Develop skills in HR administration and professional communication.","Monday–Friday, 09:00–17:00",40,Meal allowance and access to internal training,30
+JOB-UX-066,UI/UX Design Intern (Team 7),Product Design,Rizky Pranata,Product Design Lead,Jakarta Head Office,Hybrid (2 days onsite),"- Create wireframes and interactive prototypes for product features.
+- Assist with usability testing and synthesis of user feedback.
+- Maintain design-system components and interface documentation.","- Present one tested prototype with design rationale.
+- Build experience in user research, prototyping, and design systems.","Monday–Friday, 09:00–17:00",40,Design software access and learning budget,14
+JOB-BD-067,Business Development Intern (Team 7),Business Development,Arif Nugroho,Business Development Manager,Denpasar Office,Hybrid (2 days onsite),"- Research prospective clients and maintain lead information.
+- Prepare presentation materials and support client meetings.
+- Track pipeline activity and compile weekly progress reports.","- Contribute to one prospecting campaign and its performance review.
+- Develop skills in market research, presentations, and CRM workflows.","Monday–Friday, 09:00–17:00",40,Transport allowance and client-event access,14
+JOB-QA-068,Software QA Intern (Team 7),Quality Assurance,Andi Saputra,QA Lead,Jakarta Head Office,Hybrid (3 days onsite),"- Execute functional test cases and document software defects.
+- Assist in preparing automated tests for web applications.
+- Verify fixes and maintain regression test documentation.","- Create and execute a test suite for one application module.
+- Gain experience with defect tracking and software testing practices.","Monday–Friday, 09:00–17:00",40,Company laptop and technical training,14
+JOB-COM-069,Content Writing Intern (Team 7),Communications,Nadia Permata,Communications Manager,Jakarta Head Office,Hybrid (2 days onsite),"- Draft and proofread articles, newsletters, and website content.
+- Research topics and verify information before publication.
+- Coordinate revisions with internal subject-matter contributors.","- Publish a small portfolio of reviewed content pieces.
+- Improve research, editing, and audience-focused writing skills.","Monday–Friday, 09:00–17:00",40,Editorial mentoring and event access,30
+JOB-OPS-070,Supply Chain Intern (Team 7),Operations,Fajar Wibowo,Operations Manager,Bogor Office,Onsite,"- Monitor inventory and update purchase and delivery trackers.
+- Assist with supplier coordination and order documentation.
+- Analyze basic logistics performance and delivery exceptions.","- Prepare one supply chain performance summary.
+- Develop skills in inventory control, coordination, and operational analysis.","Monday–Friday, 08:30–16:30",40,Lunch allowance and transport stipend,14
+JOB-ENG-071,Backend Engineering Intern (Team 8),Engineering,Budi Santoso,Engineering Manager,Jakarta Head Office,Hybrid (3 days onsite),"- Assist in building and maintaining REST APIs using Python and FastAPI.
+- Write unit tests and participate in code reviews.
+- Support database schema optimization and query debugging.","- Ship at least one API feature end-to-end.
+- Gain hands-on experience with CI/CD pipelines and automated testing.","Monday–Friday, 09:00–17:00",40,Lunch allowance and company laptop provided,14
+JOB-MKT-072,Digital Marketing Intern (Team 8),Marketing,Siti Rahmawati,Marketing Lead,Jakarta Head Office,Hybrid (2 days onsite),"- Coordinate social media content calendars and campaign copywriting.
+- Track engagement metrics and compile weekly performance summaries.
+- Assist in market research and competitor analysis.","- Plan and execute one multi-channel promotional campaign.
+- Develop fluency in analytics dashboards and conversion reporting.","Monday–Friday, 09:00–17:00",40,Transport allowance and event pass access,14
+JOB-FIN-073,Finance & Operations Intern (Team 8),Finance,Hendra Gunawan,Finance Manager,Yogyakarta Office,Onsite,"- Assist with monthly accounts payable and receivable reconciliation.
+- Organize vendor invoices and verify expense claims.
+- Support preparation of routine financial reports in Excel.","- Complete one monthly close cycle alongside the finance team.
+- Strengthen practical skills in financial modeling and audit readiness.","Monday–Friday, 08:30–16:30",40,Lunch allowance and transport stipend,30
+JOB-DAT-074,Data Analyst Intern (Team 8),Data & Analytics,Dewi Lestari,Analytics Manager,Jakarta Head Office,Hybrid (3 days onsite),"- Clean and validate operational datasets using Python and SQL.
+- Build dashboards and summarize business performance trends.
+- Assist with ad hoc analysis and documentation of data definitions.","- Deliver one dashboard with documented business metrics.
+- Improve practical skills in SQL, data visualization, and analytical storytelling.","Monday–Friday, 09:00–17:00",40,Learning budget and company laptop provided,14
+JOB-HR-075,Human Resources Intern (Team 8),People & Culture,Maya Putri,HR Business Partner,Jakarta Head Office,Onsite,"- Assist with interview scheduling and candidate communication.
+- Maintain employee records and support onboarding activities.
+- Prepare recruitment and workforce administration reports.","- Coordinate one complete recruitment or onboarding workflow.
+- Develop skills in HR administration and professional communication.","Monday–Friday, 09:00–17:00",40,Meal allowance and access to internal training,14
+JOB-UX-076,UI/UX Design Intern (Team 8),Product Design,Rizky Pranata,Product Design Lead,Medan Office,Hybrid (2 days onsite),"- Create wireframes and interactive prototypes for product features.
+- Assist with usability testing and synthesis of user feedback.
+- Maintain design-system components and interface documentation.","- Present one tested prototype with design rationale.
+- Build experience in user research, prototyping, and design systems.","Monday–Friday, 09:00–17:00",40,Design software access and learning budget,14
+JOB-BD-077,Business Development Intern (Team 8),Business Development,Arif Nugroho,Business Development Manager,Jakarta Head Office,Hybrid (2 days onsite),"- Research prospective clients and maintain lead information.
+- Prepare presentation materials and support client meetings.
+- Track pipeline activity and compile weekly progress reports.","- Contribute to one prospecting campaign and its performance review.
+- Develop skills in market research, presentations, and CRM workflows.","Monday–Friday, 09:00–17:00",40,Transport allowance and client-event access,30
+JOB-QA-078,Software QA Intern (Team 8),Quality Assurance,Andi Saputra,QA Lead,Jakarta Head Office,Hybrid (3 days onsite),"- Execute functional test cases and document software defects.
+- Assist in preparing automated tests for web applications.
+- Verify fixes and maintain regression test documentation.","- Create and execute a test suite for one application module.
+- Gain experience with defect tracking and software testing practices.","Monday–Friday, 09:00–17:00",40,Company laptop and technical training,14
+JOB-COM-079,Content Writing Intern (Team 8),Communications,Nadia Permata,Communications Manager,Malang Office,Hybrid (2 days onsite),"- Draft and proofread articles, newsletters, and website content.
+- Research topics and verify information before publication.
+- Coordinate revisions with internal subject-matter contributors.","- Publish a small portfolio of reviewed content pieces.
+- Improve research, editing, and audience-focused writing skills.","Monday–Friday, 09:00–17:00",40,Editorial mentoring and event access,14
+JOB-OPS-080,Supply Chain Intern (Team 8),Operations,Fajar Wibowo,Operations Manager,Jakarta Head Office,Onsite,"- Monitor inventory and update purchase and delivery trackers.
+- Assist with supplier coordination and order documentation.
+- Analyze basic logistics performance and delivery exceptions.","- Prepare one supply chain performance summary.
+- Develop skills in inventory control, coordination, and operational analysis.","Monday–Friday, 08:30–16:30",40,Lunch allowance and transport stipend,14
+JOB-ENG-081,Backend Engineering Intern (Team 9),Engineering,Budi Santoso,Engineering Manager,Jakarta Head Office,Hybrid (3 days onsite),"- Assist in building and maintaining REST APIs using Python and FastAPI.
+- Write unit tests and participate in code reviews.
+- Support database schema optimization and query debugging.","- Ship at least one API feature end-to-end.
+- Gain hands-on experience with CI/CD pipelines and automated testing.","Monday–Friday, 09:00–17:00",40,Lunch allowance and company laptop provided,30
+JOB-MKT-082,Digital Marketing Intern (Team 9),Marketing,Siti Rahmawati,Marketing Lead,Bandung Office,Hybrid (2 days onsite),"- Coordinate social media content calendars and campaign copywriting.
+- Track engagement metrics and compile weekly performance summaries.
+- Assist in market research and competitor analysis.","- Plan and execute one multi-channel promotional campaign.
+- Develop fluency in analytics dashboards and conversion reporting.","Monday–Friday, 09:00–17:00",40,Transport allowance and event pass access,14
+JOB-FIN-083,Finance & Operations Intern (Team 9),Finance,Hendra Gunawan,Finance Manager,Jakarta Head Office,Onsite,"- Assist with monthly accounts payable and receivable reconciliation.
+- Organize vendor invoices and verify expense claims.
+- Support preparation of routine financial reports in Excel.","- Complete one monthly close cycle alongside the finance team.
+- Strengthen practical skills in financial modeling and audit readiness.","Monday–Friday, 08:30–16:30",40,Lunch allowance and transport stipend,14
+JOB-DAT-084,Data Analyst Intern (Team 9),Data & Analytics,Dewi Lestari,Analytics Manager,Jakarta Head Office,Hybrid (3 days onsite),"- Clean and validate operational datasets using Python and SQL.
+- Build dashboards and summarize business performance trends.
+- Assist with ad hoc analysis and documentation of data definitions.","- Deliver one dashboard with documented business metrics.
+- Improve practical skills in SQL, data visualization, and analytical storytelling.","Monday–Friday, 09:00–17:00",40,Learning budget and company laptop provided,14
+JOB-HR-085,Human Resources Intern (Team 9),People & Culture,Maya Putri,HR Business Partner,Semarang Office,Onsite,"- Assist with interview scheduling and candidate communication.
+- Maintain employee records and support onboarding activities.
+- Prepare recruitment and workforce administration reports.","- Coordinate one complete recruitment or onboarding workflow.
+- Develop skills in HR administration and professional communication.","Monday–Friday, 09:00–17:00",40,Meal allowance and access to internal training,30
+JOB-UX-086,UI/UX Design Intern (Team 9),Product Design,Rizky Pranata,Product Design Lead,Jakarta Head Office,Hybrid (2 days onsite),"- Create wireframes and interactive prototypes for product features.
+- Assist with usability testing and synthesis of user feedback.
+- Maintain design-system components and interface documentation.","- Present one tested prototype with design rationale.
+- Build experience in user research, prototyping, and design systems.","Monday–Friday, 09:00–17:00",40,Design software access and learning budget,14
+JOB-BD-087,Business Development Intern (Team 9),Business Development,Arif Nugroho,Business Development Manager,Jakarta Head Office,Hybrid (2 days onsite),"- Research prospective clients and maintain lead information.
+- Prepare presentation materials and support client meetings.
+- Track pipeline activity and compile weekly progress reports.","- Contribute to one prospecting campaign and its performance review.
+- Develop skills in market research, presentations, and CRM workflows.","Monday–Friday, 09:00–17:00",40,Transport allowance and client-event access,14
+JOB-QA-088,Software QA Intern (Team 9),Quality Assurance,Andi Saputra,QA Lead,Makassar Office,Hybrid (3 days onsite),"- Execute functional test cases and document software defects.
+- Assist in preparing automated tests for web applications.
+- Verify fixes and maintain regression test documentation.","- Create and execute a test suite for one application module.
+- Gain experience with defect tracking and software testing practices.","Monday–Friday, 09:00–17:00",40,Company laptop and technical training,14
+JOB-COM-089,Content Writing Intern (Team 9),Communications,Nadia Permata,Communications Manager,Jakarta Head Office,Hybrid (2 days onsite),"- Draft and proofread articles, newsletters, and website content.
+- Research topics and verify information before publication.
+- Coordinate revisions with internal subject-matter contributors.","- Publish a small portfolio of reviewed content pieces.
+- Improve research, editing, and audience-focused writing skills.","Monday–Friday, 09:00–17:00",40,Editorial mentoring and event access,30
+JOB-OPS-090,Supply Chain Intern (Team 9),Operations,Fajar Wibowo,Operations Manager,Jakarta Head Office,Onsite,"- Monitor inventory and update purchase and delivery trackers.
+- Assist with supplier coordination and order documentation.
+- Analyze basic logistics performance and delivery exceptions.","- Prepare one supply chain performance summary.
+- Develop skills in inventory control, coordination, and operational analysis.","Monday–Friday, 08:30–16:30",40,Lunch allowance and transport stipend,14
+JOB-ENG-091,Backend Engineering Intern (Team 10),Engineering,Budi Santoso,Engineering Manager,Jakarta Office,Hybrid (3 days onsite),"- Assist in building and maintaining REST APIs using Python and FastAPI.
+- Write unit tests and participate in code reviews.
+- Support database schema optimization and query debugging.","- Ship at least one API feature end-to-end.
+- Gain hands-on experience with CI/CD pipelines and automated testing.","Monday–Friday, 09:00–17:00",40,Lunch allowance and company laptop provided,14
+JOB-MKT-092,Digital Marketing Intern (Team 10),Marketing,Siti Rahmawati,Marketing Lead,Jakarta Head Office,Hybrid (2 days onsite),"- Coordinate social media content calendars and campaign copywriting.
+- Track engagement metrics and compile weekly performance summaries.
+- Assist in market research and competitor analysis.","- Plan and execute one multi-channel promotional campaign.
+- Develop fluency in analytics dashboards and conversion reporting.","Monday–Friday, 09:00–17:00",40,Transport allowance and event pass access,14
+JOB-FIN-093,Finance & Operations Intern (Team 10),Finance,Hendra Gunawan,Finance Manager,Jakarta Head Office,Onsite,"- Assist with monthly accounts payable and receivable reconciliation.
+- Organize vendor invoices and verify expense claims.
+- Support preparation of routine financial reports in Excel.","- Complete one monthly close cycle alongside the finance team.
+- Strengthen practical skills in financial modeling and audit readiness.","Monday–Friday, 08:30–16:30",40,Lunch allowance and transport stipend,30
+JOB-DAT-094,Data Analyst Intern (Team 10),Data & Analytics,Dewi Lestari,Analytics Manager,Surabaya Office,Hybrid (3 days onsite),"- Clean and validate operational datasets using Python and SQL.
+- Build dashboards and summarize business performance trends.
+- Assist with ad hoc analysis and documentation of data definitions.","- Deliver one dashboard with documented business metrics.
+- Improve practical skills in SQL, data visualization, and analytical storytelling.","Monday–Friday, 09:00–17:00",40,Learning budget and company laptop provided,14
+JOB-HR-095,Human Resources Intern (Team 10),People & Culture,Maya Putri,HR Business Partner,Jakarta Head Office,Onsite,"- Assist with interview scheduling and candidate communication.
+- Maintain employee records and support onboarding activities.
+- Prepare recruitment and workforce administration reports.","- Coordinate one complete recruitment or onboarding workflow.
+- Develop skills in HR administration and professional communication.","Monday–Friday, 09:00–17:00",40,Meal allowance and access to internal training,14
+JOB-UX-096,UI/UX Design Intern (Team 10),Product Design,Rizky Pranata,Product Design Lead,Jakarta Head Office,Hybrid (2 days onsite),"- Create wireframes and interactive prototypes for product features.
+- Assist with usability testing and synthesis of user feedback.
+- Maintain design-system components and interface documentation.","- Present one tested prototype with design rationale.
+- Build experience in user research, prototyping, and design systems.","Monday–Friday, 09:00–17:00",40,Design software access and learning budget,14
+JOB-BD-097,Business Development Intern (Team 10),Business Development,Arif Nugroho,Business Development Manager,Denpasar Office,Hybrid (2 days onsite),"- Research prospective clients and maintain lead information.
+- Prepare presentation materials and support client meetings.
+- Track pipeline activity and compile weekly progress reports.","- Contribute to one prospecting campaign and its performance review.
+- Develop skills in market research, presentations, and CRM workflows.","Monday–Friday, 09:00–17:00",40,Transport allowance and client-event access,30
+JOB-QA-098,Software QA Intern (Team 10),Quality Assurance,Andi Saputra,QA Lead,Jakarta Head Office,Hybrid (3 days onsite),"- Execute functional test cases and document software defects.
+- Assist in preparing automated tests for web applications.
+- Verify fixes and maintain regression test documentation.","- Create and execute a test suite for one application module.
+- Gain experience with defect tracking and software testing practices.","Monday–Friday, 09:00–17:00",40,Company laptop and technical training,14
+JOB-COM-099,Content Writing Intern (Team 10),Communications,Nadia Permata,Communications Manager,Jakarta Head Office,Hybrid (2 days onsite),"- Draft and proofread articles, newsletters, and website content.
+- Research topics and verify information before publication.
+- Coordinate revisions with internal subject-matter contributors.","- Publish a small portfolio of reviewed content pieces.
+- Improve research, editing, and audience-focused writing skills.","Monday–Friday, 09:00–17:00",40,Editorial mentoring and event access,14
+JOB-OPS-100,Supply Chain Intern (Team 10),Operations,Fajar Wibowo,Operations Manager,Bogor Office,Onsite,"- Monitor inventory and update purchase and delivery trackers.
+- Assist with supplier coordination and order documentation.
+- Analyze basic logistics performance and delivery exceptions.","- Prepare one supply chain performance summary.
+- Develop skills in inventory control, coordination, and operational analysis.","Monday–Friday, 08:30–16:30",40,Lunch allowance and transport stipend,14
