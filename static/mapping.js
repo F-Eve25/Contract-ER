@@ -47,6 +47,10 @@ function searchResults(search) {
 
 function activateView(view, { focus = false, updateUrl = false } = {}) {
   workspace.dataset.activeView = view;
+  if (updateUrl && view === 'details') {
+    const form = document.querySelector('.mapping-form');
+    if (form) history.replaceState(null, '', form.action.replace('/generate/', '/details/'));
+  }
   for (const panel of workspace.querySelectorAll("[data-view]")) {
     panel.hidden = panel.dataset.view !== view;
     if (!panel.hidden && focus) {
@@ -75,6 +79,11 @@ workspace.addEventListener("click", (event) => {
   if (!link || event.defaultPrevented || event.button !== 0 ||
       event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
+  if (link.dataset.viewLink === 'results' && !document.querySelector('.exports') && document.querySelector('.mapping-form')) {
+    event.preventDefault();
+    location.assign('/?view=results');
+    return;
+  }
   event.preventDefault();
   activateView(link.dataset.viewLink, { focus: true, updateUrl: true });
 });
@@ -96,6 +105,77 @@ workspace.addEventListener("change", (event) => {
     control.closest(".file-card").classList.toggle("file-card--selected", control.files.length > 0);
   }
 });
+
+// Keep only digests for completed batches in this browser, never raw form values.
+const historyKey = 'internship.completed.v1';
+let inPageHistory = null;
+function readHistory() {
+  if (inPageHistory) return inPageHistory;
+  try {
+    const ids = JSON.parse(localStorage.getItem(historyKey) || '[]');
+    if (Array.isArray(ids)) return ids.filter(id => typeof id === 'string');
+  } catch { /* Storage blocked. In-page history remains available. */ }
+  return [];
+}
+function remember(id) {
+  const prefix = id.split(':')[0] + ':';
+  const ids = [id, ...readHistory().filter(item => !item.startsWith(prefix))].slice(0, 500);
+  try { localStorage.setItem(historyKey, JSON.stringify(ids)); inPageHistory = null; }
+  catch { inPageHistory = ids; }
+}
+async function settingsId(form, fields) {
+  // Ignore automatic tag changes caused solely by a new template or profile.
+  const overrides = [];
+  for (const select of form.querySelectorAll('select[data-default]')) {
+    const source = fields.get(select.name);
+    const tag = select.name.slice('source__'.length);
+    if (source !== select.dataset.default || source === 'text') {
+      overrides.push([tag,source,source === 'text' ? fields.get('text__'+tag).trim() : '']);
+    }
+  }
+  overrides.sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0);
+  const bytes = new TextEncoder().encode(JSON.stringify(overrides));
+  const hash = await crypto.subtle.digest('SHA-256',bytes);
+  const mapping = Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
+  return [form.dataset.digest,form.dataset.templateDigest,form.dataset.profileDigest,mapping].join(':');
+}
+function confirmationType(form, fields, id) {
+  const regenerate = fields.has('regenerate');
+  if (!regenerate && Number(form.dataset.total) <= Number(form.dataset.previous)) return null;
+  const current = id.split(':');
+  const previous = readHistory().find(item=>item.startsWith(current[0]+':'));
+  if (!previous) return regenerate ? {changes:[], spreadsheet:true} : null;
+  const prior = previous.split(':');
+  // Earlier V4 builds tracked only the template. Never infer missing settings.
+  const changes = ['Template','Company Profile','Field Mapping'].filter(
+    (_,i)=>prior[i+1] && prior[i+1] !== current[i+1]);
+  return {changes, legacy:prior.length < 4};
+}
+function confirmRepeat({changes, legacy, spreadsheet}) {
+  const dialog = document.querySelector('#repeat-check');
+  const updated = changes.length > 0;
+  dialog.querySelector('#repeat-title').textContent = updated
+    ? 'Generate with updated settings?' : 'Generate documents again?';
+  dialog.querySelector('[value="proceed"]').textContent = updated
+    ? 'Generate documents' : 'Generate again';
+  let message = 'Documents have already been generated using the same data and settings.';
+  if (spreadsheet) message = 'This spreadsheet marks some documents as already generated.';
+  if (legacy) message = 'Documents have previously been generated using the same candidate and job lists.';
+  if (updated) message = 'Documents have previously been generated for this batch. The following settings have changed:';
+  dialog.querySelector('#repeat-message').textContent = message;
+  const list = dialog.querySelector('#changed-settings');
+  list.replaceChildren(...changes.map(name=>{
+    const row = document.createElement('li');
+    row.textContent = name;
+    return row;
+  }));
+  list.hidden = !updated;
+  return new Promise(resolve => {
+    dialog.returnValue = 'cancel';
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'proceed'), {once:true});
+    dialog.showModal();
+  });
+}
 
 let submitting = false;
 
@@ -122,10 +202,17 @@ workspace.addEventListener("submit", async (event) => {
   submitting = true;
   feedback.replaceChildren();
   button.disabled = true;
-  button.textContent = files ? "Checking files…" : "Generating documents…";
+  button.textContent = files ? "Checking files…" : "Checking history…";
   form.setAttribute("aria-busy", "true");
 
   try {
+    let id;
+    if (!files) {
+      id = await settingsId(form, fields);
+      const type = confirmationType(form, fields, id);
+      if (type && !(await confirmRepeat(type))) return;
+      button.textContent = "Generating documents…";
+    }
     const response = await fetch(form.action, { method: "POST", body });
     if (response.status === 413) {
       throw new Error("The upload is over 20 MB. Choose smaller files and try again.");
@@ -134,6 +221,9 @@ workspace.addEventListener("submit", async (event) => {
 
     const next = new DOMParser().parseFromString(await response.text(), "text/html").body;
     const view = next.dataset.activeView;
+    if (id && view === 'results' && Number(next.querySelector('[data-created]')?.dataset.created) > 0) {
+      remember(id);
+    }
     if (!view) throw new Error("The server returned an unexpected response. Please try again.");
 
     const nextFeedback = next.querySelector(`[data-view=${view}] [data-feedback]`);
@@ -175,9 +265,19 @@ workspace.querySelectorAll(".field select").forEach(updateField);
 workspace.dataset.enhanced = "true";
 activateView(workspace.dataset.activeView);
 
-document.querySelector("#example").onclick = () => {
-  for (const input of document.querySelectorAll("[data-example]")) input.value = input.dataset.example;
-};
+const profileForm = document.querySelector('#company form');
+function profileEdited() {
+  document.querySelector("#profile-state").removeAttribute("data-state");
+  document.querySelector('#profile-state').textContent = 'Unsaved changes. Click Save profile to apply them.';
+  document.querySelector('.saved')?.remove();
+}
+profileForm.addEventListener('input', profileEdited);
+function fillProfile(sample) {
+  for (const input of profileForm.querySelectorAll('[data-example]')) input.value = sample ? input.dataset.example : '';
+  profileEdited();
+}
+document.querySelector('#example').onclick = () => fillProfile(true);
+document.querySelector('#clear-profile').onclick = () => fillProfile(false);
 const picker = document.querySelector('select[name="key"]');
 function syncTemplate() {
   const file = picker.nextElementSibling;
@@ -186,3 +286,54 @@ function syncTemplate() {
 }
 picker.onchange = syncTemplate;
 syncTemplate();
+
+// Update only the settings that were submitted. Keep both panels and batch inputs intact.
+const libraryForm = document.querySelector('#library form[action="/library"]');
+libraryForm.addEventListener('change', () => {
+  document.querySelector('#library-state').textContent = '';
+});
+for (const form of [profileForm, libraryForm]) {
+  const profile = form === profileForm;
+  const status = document.querySelector(profile ? '#profile-state' : '#library-state');
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (form.hasAttribute('aria-busy')) return;
+    const data = new FormData(form);
+    const controls = Array.from(form.elements).filter(control => !control.disabled);
+    form.setAttribute('aria-busy', 'true');
+    controls.forEach(control => control.disabled = true);
+    document.querySelector('.saved')?.remove();
+    status.dataset.state = 'pending';
+    status.textContent = 'Saving…';
+    try {
+      const response = await fetch(form.action, {method:'POST', body:data});
+      if (response.status === 413) throw new Error('File too large. Choose a file under 20 MB.');
+      if (!response.ok) throw new Error('Could not save. Please try again.');
+      const next = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const saved = new URL(response.url).searchParams.get('saved');
+      if (!(profile ? ['profile','cleared'].includes(saved) : saved === 'template')) {
+        const warning = next.querySelector('[data-view="upload"] [data-feedback] [role="alert"]');
+        throw new Error(warning?.textContent.trim() || 'Could not confirm the save. Please try again.');
+      }
+      const summary = profile ? '#company summary small' : '#library summary small';
+      document.querySelector(summary).textContent = next.querySelector(summary).textContent;
+      if (profile) {
+        status.textContent = saved === 'cleared' ? 'Company profile cleared.' : 'Company profile saved.';
+      } else {
+        document.querySelector('#template-entries').replaceWith(next.querySelector('#template-entries'));
+        picker.replaceChildren(...next.querySelector('select[name="key"]').children);
+        picker.value = new URL(response.url).searchParams.get('pick');
+        syncTemplate();
+        form.reset();
+        status.textContent = 'Template saved and selected.';
+      }
+      status.dataset.state = 'success';
+    } catch (err) {
+      status.dataset.state = 'error';
+      status.textContent = err instanceof TypeError ? 'Could not confirm the save. Check your connection.' : err.message;
+    } finally {
+      controls.forEach(control => control.disabled = false);
+      form.removeAttribute('aria-busy');
+    }
+  });
+}

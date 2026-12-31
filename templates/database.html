@@ -1,0 +1,46 @@
+<section data-view="database" {% if step != 'database' %}hidden{% endif %}>
+  <div class="page-heading"><h1 tabindex="-1">Database</h1>
+    <p>Reuse a candidate list or job list on this browser. Saving is optional.</p></div>
+  <div class="card setup vault">
+    <h2>Saved lists</h2>
+    <p>Choose a saved file by name or add a new one. File contents are encrypted in this browser. Filenames are visible without a password, so avoid personal details in names.</p>
+    <p>Enter the original password each time you use, replace or remove a list. The app cannot recover it.</p>
+    <div class="vault-grid">
+    {% for kind,title in [('candidates','Candidate list'),('jobs','Job list')] %}
+      <div class="slot" data-slot="{{ kind }}">
+        <h2>{{ title }}</h2>
+        <label class="list-label">Saved lists <select class="saved-files" disabled></select></label>
+        <p class="state">Checking storage…</p>
+        <div class="actions">
+          <button class="button button--primary" data-action="use" disabled>Use on Home</button>
+          <button class="remove" data-action="delete" disabled>Remove</button>
+        </div>
+        <p class="chosen"></p>
+        <label class="file-choice">Add or replace a file<input type="file" accept=".xlsx,.csv" data-pick="{{ kind }}"></label>
+        <div class="actions">
+          <button class="button button--secondary" data-action="save">Save new list</button>
+          <button class="button button--secondary" data-action="replace" disabled>Replace selected</button>
+        </div>
+        </div>
+    {% endfor %}
+    </div>
+    <p id="vault-feedback" role="status" aria-live="polite"></p>
+    <a class="button button--primary" href="/" data-view-link="upload">Return to Home</a>
+    <p>To keep generation history, save the downloaded updated Excel as your new candidate list. Saving a list never updates it automatically.</p>
+    <p>Use a private browser profile on a trusted computer. Loaded files and current results are visible to anyone using this session. Clear the batch when finished.</p>
+  </div>
+</section>
+<dialog id="auth" aria-labelledby="auth-title" aria-describedby="auth-info">
+  <form method="dialog">
+    <h2 id="auth-title"></h2>
+    <p id="auth-info"></p>
+    <label id="list-choice" hidden>Saved lists<select class="saved-files" id="load-file"></select></label>
+    <label for="secret">Password</label>
+    <input id="secret" type="password" autocomplete="off" required autofocus>
+    <div id="auth-error" role="alert"></div>
+    <div class="actions">
+      <button type="button" class="button button--secondary" id="cancel-auth">Cancel</button>
+      <button type="submit" class="button button--primary" id="confirm-auth"></button>
+    </div>
+  </form>
+</dialog>

@@ -7,6 +7,7 @@
   <title>Internship Documents</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script src="{{ url_for('static', filename='mapping.js') }}" defer></script>
+  <script src="/static/database.js" defer></script>
 </head>
 {% macro view_url(view) -%}
   {%- if sid -%}
@@ -27,25 +28,31 @@
   </div>
 {% endmacro %}
 {% macro file_picker(name, label, format) %}
-  <label class="file-card">
+  <div class="file-card list-card" data-home-slot="{{ name }}">
     <span class="file-card__top">
       <span class="file-icon" aria-hidden="true"></span>
       <span class="file-format">{{ format }}</span>
     </span>
     <strong id="label-{{ name }}">{{ label }}</strong>
-    <span class="file-picker">
+    <div class="file-line"><label class="file-picker">
       <input type="file" name="{{ name }}" accept=".csv,.xlsx"
              aria-labelledby="label-{{ name }}" required>
       <span class="file-picker__button" aria-hidden="true">Choose file</span>
       <span class="file-picker__name" data-filename aria-hidden="true">No file selected</span>
-    </span>
-  </label>
+    </label>
+      <button type="button" class="unselect" aria-label="Clear {{ label }} selection" hidden>×</button>
+    </div>
+    <button class="reuse" type="button" data-action="use" hidden>Use saved list</button>
+    <label class="save-choice" hidden><input type="checkbox" data-action="save"> Save this file to Database</label>
+    <small class="name-note" hidden>Filenames are visible without a password.</small>
+    <small class="origin" role="status"></small>
+  </div>
 {% endmacro %}
 {% macro field(tag) %}
   {% set is_text = choices[tag].source == 'text' %}
   <div class="field">
     <code class="field__tag">{{ tag }}</code>
-    <select name="source__{{ tag }}" aria-label="Source for {{ tag }}">
+    <select data-default="{{ defaults[tag] }}" name="source__{{ tag }}" aria-label="Source for {{ tag }}">
       <option value="text" {{ 'selected' if is_text }}>Type a value</option>
       <option value="blank" {{ 'selected' if choices[tag].source == 'blank' }}>Leave blank</option>
       {% for group, cols in columns.items() %}
@@ -88,7 +95,7 @@
         <span>Internship Documents</span>
       </a>
       <nav class="tabs" aria-label="Contract workspace">
-        {% for view, label in [('upload', 'Welcome'), ('details', 'Field mapping'), ('results', 'Results')] %}
+        {% for view, label in [('upload', 'Home'), ('database', 'Database'), ('results', 'Results')] %}
           <a class="tab" href="{{ view_url(view) }}" data-view-link="{{ view }}"
              {% if step == view %}aria-current="page"{% endif %}>{{ label }}</a>
         {% endfor %}
@@ -108,36 +115,41 @@
 
       {{ feedback('upload') }}
 
-      {% if request.args.get('saved') %}<p class="saved" role="status">{{ {'profile':'Company profile saved.', 'template':'Template added and selected.', 'removed':'Template removed.'}.get(request.args.get('saved')) }}</p>{% endif %}
+      {% if request.args.get('saved') %}<p class="saved" role="status">{{ {'cleared':'Company profile cleared.', 'profile':'Company profile saved.', 'template':'Template added and selected.', 'removed':'Template removed.'}.get(request.args.get('saved')) }}</p>{% endif %}
       <div class="settings">
         <details class="card setup" id="company" {% if not profile %}open{% endif %}>
-          <summary>Company profile <small>{{ profile.company_name or 'Set up once' }}</small></summary>
-          <p>Saved on this computer. Changes apply to new batches.</p>
+          <summary>Company profile <small>{{ profile.company_name or '' }}</small></summary>
+          <p>All fields are optional. Changes apply to new batches only after you save.</p>
           <form action="/profile" method="post">
             <div class="profile-grid">
             {% for key,label in fields.items() %}
-              <label>{{ label }}<input name="{{ key }}" type="{{ 'email' if key=='hr_email' else 'text' }}" value="{{ profile.get(key,'') }}" data-example="{{ sample[key] }}" {{ 'required' if key=='company_name' }}></label>
+              <label>{{ label }}<input name="{{ key }}" type="{{ 'email' if key=='hr_email' else 'text' }}" value="{{ profile.get(key,'') }}" data-example="{{ sample[key] }}" ></label>
             {% endfor %}
             </div>
             <div class="actions"><button type="button" class="button button--secondary" id="example">Use sample profile</button>
-            <button class="button button--primary">Save profile</button></div>
+            <button class="button button--secondary" type="button" id="clear-profile">Clear all</button>
+            <button type="submit" class="button button--primary">Save profile</button></div>
+            <p id="profile-state" role="status"></p>
           </form>
         </details>
-        <details class="card setup">
+        <details class="card setup" id="library">
           <summary>Template library <small>{{ library|length }} templates</small></summary>
           <p>Download a template to edit it. Add a blank DOCX with a new name to keep it locally.</p>
+          <div id="template-entries">
           {% for key,entry in library.items() %}
           <div class="entry"><a class="download-link" href="/library/{{ key }}">{{ entry[0] }}</a>
           {% if key|length==32 %}<form method="post" action="/remove/{{ key }}" onsubmit="return confirm('Remove this saved template and its mapping?')"><button class="remove">Remove</button></form>{% else %}<small>Built in</small>{% endif %}</div>
           {% endfor %}
+          </div>
           <form class="actions" method="post" action="/library" enctype="multipart/form-data"><input type="file" accept=".docx" name="template" required><button class="button button--primary">Add template</button></form>
+          <p id="library-state" role="status"></p>
         </details>
       </div>
       <form class="card upload-card" action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data" data-workspace-form>
         <div class="card-heading">
           <div>
             <h2>New batch</h2>
-            <p>Save any profile or library changes before choosing files. Use the first sheet with headers in row 1.</p>
+            <p>Save profile changes before continuing to mapping. Use the first sheet with headers in row 1.</p>
           </div>
         </div>
         <div class="file-grid">
@@ -147,14 +159,16 @@
           <select name="key" aria-label="Word template">{% for key,entry in library.items() %}<option value="{{ key }}" {{ 'selected' if request.args.get('pick', 'template3')==key }}>{{ entry[0] }}</option>{% endfor %}<option value="">Upload for this batch only</option></select>
           <input hidden type="file" name="template" accept=".docx" aria-label="One-time template"></div>
         </div>
+        <div id="home-feedback" role="status"></div>
         <div class="card-actions">
-          <span class="muted">20 MB maximum per upload</span>
+          <span class="muted">20 MB total · <a href="/?view=database" data-view-link="database">Manage saved lists</a></span>
           <button class="button button--primary" type="submit">Continue to mapping <span aria-hidden="true">→</span></button>
         </div>
       </form>
     </section>
 
-    <section data-view="details" aria-labelledby="mapping-title" {% if step != 'details' %}hidden{% endif %}>
+    {% include 'database.html' %}
+    <section data-view="details"  aria-labelledby="mapping-title" {% if step != 'details' %}hidden{% endif %}>
       <div class="page-heading">
         <h1 id="mapping-title" tabindex="-1">Field mapping</h1>
         <p>{{ template_name }}{% if sid %} — {{ used_profile.company_name or 'No saved profile' }}{% endif %}</p>
@@ -168,8 +182,10 @@
             <ul>{% for text in broken %}<li><code>{{ text }}</code></li>{% endfor %}</ul>
           </div>
         {% endif %}
-        <form class="mapping-form" action="{{ url_for('generate', sid=sid) }}" method="post" data-workspace-form>
+        <form class="mapping-form" data-digest="{{ digest }}" data-template-digest="{{ template_digest }}" data-profile-digest="{{ profile_digest }}" data-previous="{{ previous }}" data-total="{{ candidate_count }}" action="{{ url_for('generate', sid=sid) }}" method="post" data-workspace-form>
           {% if previous %}<label class="card setup"><input type="checkbox" name="regenerate" value="yes"> Regenerate {{ previous }} previously generated document(s). Leave unchecked to skip these rows, even if the template changed.</label>{% endif %}
+          {% set empty_fields = choices.items()|selectattr('1.source','equalto','blank')|map(attribute=0)|list %}
+          {% if empty_fields %}<div class="notice notice--warning">These fields will be blank unless you choose a value below. Check before generating. <strong>{{ empty_fields|join(', ') }}</strong></div>{% endif %}
           {% if manual_tags %}{{ field_group('Fields to review', 'Choose a source. Typed values apply to this batch only.', manual_tags, 'manual-heading') }}{% endif %}
           {{ field_group('Matched fields', 'Check the selected sources. The library remembers column choices for each template.', matched_tags, 'matched-heading') }}
           <div class="mapping-actions">
@@ -188,9 +204,10 @@
     </section>
 
     <section data-view="results" aria-labelledby="results-title" {% if step != 'results' %}hidden{% endif %}>
+      {% set show_excel = report is defined and report|rejectattr('status','equalto','Generated')|list|length > 0 %}
       <div class="page-heading">
         <h1 id="results-title" tabindex="-1">Results</h1>
-        <p>Download the updated candidate list and use it for the next batch. Generated means created, not sent.</p>
+        <p>{% if show_excel %}Download the updated Excel file to review errors, correct any issues, and re-upload it without regenerating previously completed documents. {% endif %}Results stay available in this browser for one hour while the app runs.</p>
       </div>
       {{ feedback('results') }}
       {% if report is defined %}
@@ -199,8 +216,8 @@
             <p><strong>Left blank on every document</strong> {{ blank_tags|join(', ') }}</p>
           </div>
         {% endif %}
-        <div class="actions exports"><a class="button button--primary" href="/status/{{ sid }}">Download updated Excel</a>{% if contracts %}<a class="button button--secondary" href="/download/{{ sid }}">Download all DOCX (ZIP)</a>{% endif %}</div>
-        <section class="card results-card" aria-labelledby="batch-title">
+        <div class="actions exports">{% if contracts %}<a class="button button--primary" href="/download/{{ sid }}">Download all DOCX (ZIP)</a>{% endif %}{% if show_excel %}<a class="button button--secondary" href="/status/{{ sid }}">Download updated Excel</a>{% endif %}</div>
+        <section class="card results-card" data-created="{{ contracts|length }}" aria-labelledby="batch-title">
           <div class="card-heading">
             <div>
               <h2 id="batch-title">Batch summary</h2>
@@ -298,5 +315,19 @@
       {% endif %}
     </section>
   </main>
+<dialog id="repeat-check" aria-labelledby="repeat-title" aria-describedby="repeat-info">
+  <form method="dialog">
+    <h2 id="repeat-title">Generate documents again?</h2>
+    <div id="repeat-info">
+      <p id="repeat-message"></p>
+      <ul id="changed-settings" hidden></ul>
+      <p>Would you like to proceed?</p>
+    </div>
+    <div class="actions">
+      <button class="button button--secondary" value="cancel" autofocus>Cancel</button>
+      <button class="button button--primary" value="proceed">Generate again</button>
+    </div>
+  </form>
+</dialog>
 </body>
 </html>

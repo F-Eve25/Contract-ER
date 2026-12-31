@@ -1,13 +1,14 @@
 """Automated intern contract filler.  Run with:  python app.py"""
 from openpyxl import load_workbook
 import io
+import hashlib
 import json
 import re
 import uuid
 import zipfile
 from pathlib import Path
 
-from flask import Flask, abort, render_template, request, send_file
+from flask import session, Flask, abort, render_template, request, send_file
 from docx import Document
 from docx.oxml.ns import qn
 from docx.text.run import Run
@@ -87,6 +88,8 @@ from datetime import datetime
 import time
 
 app = Flask(__name__)
+app.secret_key = uuid.uuid4().bytes + uuid.uuid4().bytes
+app.config.update(SESSION_COOKIE_NAME='op4_owner', SESSION_COOKIE_SAMESITE='Strict')
 app.config.update(MAX_CONTENT_LENGTH=20*1024*1024, TRUSTED_HOSTS=['localhost','127.0.0.1'])
 BASE = Path(__file__).resolve().parent
 LOCAL = BASE/'local'
@@ -122,10 +125,15 @@ def housekeeping():
     for key,item in list(SESSIONS.items()):
         if time.monotonic()-item['created']>3600:
             SESSIONS.pop(key,None)
+    sid = (request.view_args or {}).get('sid')
+    if sid in SESSIONS and session.get('owner') != SESSIONS[sid]['owner']:
+        abort(404)
 
 
 @app.after_request
 def no_cache(response):
+    response.headers['X-Frame-Options']='DENY'
+    response.headers['X-Content-Type-Options']='nosniff'
     response.headers['Cache-Control']='no-store'
     response.headers['Referrer-Policy']='same-origin'
     return response
@@ -138,14 +146,20 @@ def page(step='upload', errors=(), **data):
 
 @app.get('/')
 def home():
-    return page(request.args.get('view') if request.args.get('view') in ('details','results') else 'upload')
+    view = request.args.get('view')
+    step = view if view in ('details','results','database') else 'upload'
+    sid = session.get('latest')
+    if sid in SESSIONS and SESSIONS[sid]['owner']==session.get('owner'):
+        return details_page(sid,step=step)
+    return page(step)
 
 
 @app.post('/profile')
 def profile():
     values = {k:request.form.get(k,'').strip() for k in FIELDS}
-    if not values['company_name']:
-        return page(errors=['A company name is required.'])
+    if request.form.get('clear') or not any(values.values()):
+        (LOCAL/'profile.json').unlink(missing_ok=True)
+        return redirect('/?saved=cleared')
     save(LOCAL/'profile.json',values)
     return redirect('/?saved=profile')
 
@@ -193,6 +207,15 @@ def remove(key):
     return redirect('/?saved=removed')
 
 
+def batch_digest(candidates, jobs):
+    """Compare parsed content across file names, row order and upload methods."""
+    def canonical(rows, ignored=()):
+        return sorted(json.dumps({k:v for k,v in row.items() if k not in ignored},
+                                 sort_keys=True) for row in rows.values())
+    payload = [canonical(candidates, STATUS), canonical(jobs)]
+    return hashlib.sha256(json.dumps(payload,sort_keys=True).encode()).hexdigest()
+
+
 @app.post('/upload')
 def upload():
     key = request.form.get('key','')
@@ -219,29 +242,37 @@ def upload():
     saved = load(LOCAL/(key+'.map.json')) if key else {}
     choices = {}
     manual = []
+    defaults = {}
     for tag in sorted(tags):
+        exact = [s for s,c in options.items() if c==tag]
+        if len(exact)==1 or tag=='job_id':
+            defaults[tag] = exact[0]
+        elif not exact and tag in FIELDS:
+            defaults[tag] = 'blank'
+        else:
+            defaults[tag] = 'text'
         source = saved.get(tag)
         if source not in options:
-            exact = [s for s,c in options.items() if c==tag]
-            if len(exact)==1 or tag=='job_id':
-                source = exact[0]
-            else:
+            source = defaults[tag]
+            if source=='text':
                 manual.append(tag)
-                source = 'text'
         choices[tag] = dict(source=source,text='')
     sid = uuid.uuid4().hex
     original = io.BytesIO()
     book.save(original)
-    SESSIONS[sid] = dict(created=time.monotonic(),book=original.getvalue(),candidates=candidates,
+    SESSIONS[sid] = dict(owner=session.setdefault('owner',uuid.uuid4().hex),created=time.monotonic(),book=original.getvalue(),candidates=candidates,
         jobs={r['job_id']:r for r in jobs.values()},profile=profile,columns=sources,
-        options=options,choices=choices,manual=manual,template=raw,name=name,key=key,
+        options=options,defaults=defaults,choices=choices,manual=manual,template=raw,name=name,key=key,
+        digest=batch_digest(candidates,jobs),template_digest=hashlib.sha256(raw).hexdigest(),
         contracts={},results={})
     return details_page(sid)
 
 
 def details_page(sid,errors=(),step='details'):
     d = SESSIONS[sid]
-    return page(step,errors,sid=sid,columns=d['columns'],choices=d['choices'],
+    return page(step,errors,sid=sid,digest=d['digest'],template_digest=d['template_digest'],
+                defaults=d['defaults'],profile_digest=hashlib.sha256(json.dumps(d['profile'],sort_keys=True).encode()).hexdigest(),
+                candidate_count=len(d['candidates']),columns=d['columns'],choices=d['choices'],
                 manual_tags=d['manual'],matched_tags=sorted(set(d['choices'])-set(d['manual'])),
                 template_name=d['name'],used_profile=d['profile'],
                 previous=sum(r.get('generation_status','').lower()=='generated' for r in d['candidates'].values()),
@@ -253,11 +284,13 @@ def details(sid):
     if sid not in SESSIONS:
         return page(errors=['Batch expired. Upload the lists again.'])
     view = request.args.get('view')
-    return details_page(sid,step=view if view in ('upload','results') else 'details')
+    return details_page(sid,step=view if view in ('upload','results','database') else 'details')
 
 
 @app.post('/clear/<sid>')
 def clear(sid):
+    if session.get('latest')==sid:
+        session.pop('latest',None)
     SESSIONS.pop(sid,None)
     return redirect('/')
 
@@ -334,6 +367,8 @@ def generate(sid):
     d['contracts'] = contracts
     d['results'] = dict(report=report,contracts=contracts,blank_tags=[k for k,c in choices.items() if c['source']=='blank'])
     d['xlsx'] = status_copy(load_workbook(io.BytesIO(d["book"])),report,d['name'])
+    session['latest']=sid
+    d['created']=time.monotonic()
     return details_page(sid,step='results')
 
 
